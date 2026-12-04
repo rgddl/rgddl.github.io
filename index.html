@@ -4,20 +4,60 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RGDDL</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="list.html">List</a>
-    <a href="leaderboard.html">Leaderboard</a>
-    <a href="news.html">News</a>
-  </nav>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="logo">LOGO</span>
+      <span class="brand-name">RGDDL</span>
+    </a>
+
+    <nav>
+      <a href="index.html" class="active">List</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="news.html">News</a>
+    </nav>
+
+    <div class="account">
+      <a class="button" href="#">Log in with Discord</a>
+      <a class="button primary" href="#">Sign up</a>
+    </div>
+  </header>
 
   <main>
-    <h1>RGDDL</h1>
-    <p>A list for randoms.. I guess?</p>
+    <h1>The List</h1>
+    <p class="subtitle">A demonlist for randoms.. I guess?</p>
+
+    <div class="level-list">
+      <a class="level" href="#">
+        <span class="rank">#1</span>
+        <div class="level-info">
+          <h2>Example Level 1</h2>
+          <p>by Creator Name</p>
+        </div>
+      </a>
+      <a class="level" href="#">
+        <span class="rank">#2</span>
+        <div class="level-info">
+          <h2>Example Level 2</h2>
+          <p>by Creator Name</p>
+        </div>
+      </a>
+      <a class="level" href="#">
+        <span class="rank">#3</span>
+        <div class="level-info">
+          <h2>Example Level 3</h2>
+          <p>by Creator Name</p>
+        </div>
+      </a>
+    </div>
   </main>
 
 </body>
