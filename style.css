@@ -505,3 +505,12 @@ article {
     border-left: none;
   }
 }
+
+/* ---------- Header buttons ---------- */
+.account button {
+  background-color: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
