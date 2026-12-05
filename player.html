@@ -131,7 +131,6 @@
       document.getElementById("player-name").textContent = data.display_name;
       document.getElementById("player-bio").textContent = data.bio || "No bio yet.";
       document.title = data.display_name + " - RGDDL";
-    }
 
       const result = await loadStandings();
       const me = result
