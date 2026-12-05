@@ -32,34 +32,81 @@
   </header>
 
   <main>
-
-    <div class="level-list">
-      <a class="level" href="#">
-        <span class="rank">#1</span>
-        <div class="level-info">
-          <h2>Rupture</h2>
-          <p>by Jekko</p>
-          <p>Verified by izombie</p>
-        </div>
-      </a>
-      <a class="level" href="#">
-        <span class="rank">#2</span>
-        <div class="level-info">
-          <h2>Windy Landscape</h2>
-          <p>by WOOGI1441</p>
-          <p>Verified by izombie</p>
-        </div>
-      </a>
-      <a class="level" href="#">
-        <span class="rank">#3</span>
-        <div class="level-info">
-          <h2>Forest Temple</h2>
-          <p>by Michigun</p>
-          <p>Verified by crane</p>
-        </div>
-      </a>
+    <div class="level-list" id="level-list">
+      <p>Loading...</p>
     </div>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  
+    const db = supabase.createClient("https://pjzpwttzkjyyzsowksob.supabase.co", "sb_publishable_rYrj6PRtBoExhrnAEySWCQ_OZcHAdJK");
+
+    const LIST_SIZE = 80;
+
+    function calcPoints(rank) {
+      const top = 500;
+      const bottom = 10;
+
+      if (rank >= LIST_SIZE) {
+        return bottom;
+      }
+
+      return Math.round(top * Math.pow(bottom / top, (rank - 1) / (LIST_SIZE - 1)));
+    }
+
+    async function loadLevels() {
+      const list = document.getElementById("level-list");
+
+      const { data, error } = await db
+        .from("levels")
+        .select("*")
+        .order("rank");
+
+      if (error) {
+        list.textContent = "Could not load the list.";
+        return;
+      }
+
+      list.innerHTML = "";
+
+      data.forEach(function (level) {
+        const row = document.createElement("a");
+        row.className = "level";
+        row.href = "#";
+
+        const rank = document.createElement("span");
+        rank.className = "rank";
+        rank.textContent = "#" + level.rank;
+
+        const info = document.createElement("div");
+        info.className = "level-info";
+
+        const name = document.createElement("h2");
+        name.textContent = level.name;
+
+        const creator = document.createElement("p");
+        creator.textContent = "by " + level.creator;
+
+        const verifier = document.createElement("p");
+        verifier.textContent = "Verified by " + level.verifier;
+
+        const points = document.createElement("span");
+        points.className = "points";
+        points.textContent = calcPoints(level.rank) + " pts";
+
+        info.appendChild(name);
+        info.appendChild(creator);
+        info.appendChild(verifier);
+        row.appendChild(rank);
+        row.appendChild(info);
+        row.appendChild(points);
+        list.appendChild(row);
+      });
+    }
+
+    loadLevels();
+  </script>
 
 </body>
 </html>
