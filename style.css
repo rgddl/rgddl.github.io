@@ -532,3 +532,25 @@ article {
     justify-content: center;
   }
 }
+
+/* ---------- Search box ---------- */
+.search {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.level[hidden] {
+  display: none;
+}
