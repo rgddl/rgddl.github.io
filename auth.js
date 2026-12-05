@@ -20,6 +20,10 @@ async function setupHeader() {
 
   const avatar = document.createElement("img");
   avatar.className = "avatar";
+  avatar.width = 38;
+  avatar.height = 38;
+  avatar.style.borderRadius = "50%";
+  avatar.style.objectFit = "cover";
   avatar.src = "pfpdefault.png";
   avatar.alt = "Your profile picture";
   avatar.title = data.session.user.email;
