@@ -1,0 +1,40 @@
+// Connect to the database (this is now the ONLY place this line lives)
+const db = supabase.createClient("https://pjzpwttzkjyyzsowksob.supabase.co", "sb_publishable_rYrj6PRtBoExhrnAEySWCQ_OZcHAdJK");
+
+// Change the header buttons depending on whether someone is logged in
+async function setupHeader() {
+  const account = document.getElementById("account");
+  if (!account) {
+    return;
+  }
+
+  const { data } = await db.auth.getSession();
+
+  // Not logged in: leave the normal "Log in" button alone
+  if (!data.session) {
+    return;
+  }
+
+  // Logged in: replace it with a profile picture and a Sign out button
+  account.innerHTML = "";
+
+  const avatar = document.createElement("img");
+  avatar.className = "avatar";
+  avatar.src = "pfpdefault.png";
+  avatar.alt = "Your profile picture";
+  avatar.title = data.session.user.email;
+
+  const signOutButton = document.createElement("button");
+  signOutButton.type = "button";
+  signOutButton.className = "button";
+  signOutButton.textContent = "Sign out";
+  signOutButton.addEventListener("click", async function () {
+    await db.auth.signOut();
+    window.location.href = "index.html";
+  });
+
+  account.appendChild(avatar);
+  account.appendChild(signOutButton);
+}
+
+setupHeader();
