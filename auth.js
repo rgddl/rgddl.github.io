@@ -36,6 +36,10 @@ async function setupHeader() {
   const signOutButton = document.createElement("button");
   signOutButton.type = "button";
   signOutButton.style.backgroundColor = "transparent";
+  signOutButton.style.fontFamily = "inherit";
+  signOutButton.style.fontSize = "1rem";
+  signOutButton.style.color = "inherit";
+  signOutButton.style.cursor = "pointer";
   signOutButton.className = "button";
   signOutButton.textContent = "Sign out";
   signOutButton.addEventListener("click", async function () {
