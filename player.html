@@ -42,13 +42,13 @@
         </div>
 
         <div class="profile-info">
-          <h1>izombie</h1>
+          <h1 id="player-name">Loading...</h1>
           <p class="rank-line">Demonlist Rank #1</p>
           <p class="points-line">6699.50 Points</p>
           <p class="small">56/62 Completed</p>
           <p class="small">Hardest: Rupture</p>
           <p class="bio-label">Bio:</p>
-          <p class="bio">professional progress merchant</p>
+          <p class="bio" id="player-bio">Loading...</p>
         </div>
       </div>
 
@@ -94,5 +94,46 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
 
+    <script>
+    async function loadPlayer() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+
+      let query = db.from("players").select("*");
+
+      if (id) {
+        // A link like player.html?id=1 shows that player
+        query = query.eq("id", id);
+      } else {
+        // A plain player.html shows YOUR profile if you're logged in
+        const { data: sessionData } = await db.auth.getSession();
+        if (!sessionData.session) {
+          document.getElementById("player-name").textContent = "Not logged in";
+          document.getElementById("player-bio").textContent = "Log in to see your profile.";
+          return;
+        }
+        query = query.eq("user_id", sessionData.session.user.id);
+      }
+
+      const { data, error } = await query.maybeSingle();
+
+      if (error) {
+        console.log(error);
+        return;
+      }
+
+      if (!data) {
+        document.getElementById("player-name").textContent = "Player not found";
+        return;
+      }
+
+      document.getElementById("player-name").textContent = data.display_name;
+      document.getElementById("player-bio").textContent = data.bio || "No bio yet.";
+      document.title = data.display_name + " - RGDDL";
+    }
+
+    loadPlayer();
+  </script>
+  
 </body>
 </html>
