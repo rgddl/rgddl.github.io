@@ -63,8 +63,9 @@
         .select("*")
         .order("rank");
 
-      if (error) {
-        list.textContent = "Could not load the list.";
+       if (error) {
+        console.log(error);
+        list.textContent = "Could not load the list: " + error.message;
         return;
       }
 
