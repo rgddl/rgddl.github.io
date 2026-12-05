@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaderboard - RGDDL</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="logo">𑄝</span>
+      <span class="brand-name">RGDDL</span>
+    </a>
+
+    <nav>
+      <a href="index.html">LIST</a>
+      <a href="leaderboard.html" class="active">LEADERBOARD</a>
+      <a href="news.html">NEWS</a>
+    </nav>
+
+    <div class="account" id="account">
+      <a class="button primary" href="login.html">Log in</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="leaderboard" id="leaderboard">
+      <p>Loading...</p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js"></script>
+  <script src="stats.js"></script>
+  <script>
+    async function showLeaderboard() {
+      const box = document.getElementById("leaderboard");
+      const result = await loadStandings();
+
+      if (!result) {
+        box.textContent = "Could not load the leaderboard.";
+        return;
+      }
+
+      if (result.standings.length === 0) {
+        box.textContent = "No ranked players yet.";
+        return;
+      }
+
+      box.innerHTML = "";
+
+      result.standings.forEach(function (player) {
+        const row = document.createElement("a");
+        row.className = "lb-row";
+        row.href = "player.html?id=" + player.id;
+
+        if (player.banner_url) {
+          row.style.setProperty("--banner", 'url("' + encodeURI(player.banner_url) + '")');
+        }
+
+        const rank = document.createElement("span");
+        rank.className = "lb-rank";
+        rank.textContent = "#" + player.rank;
+
+        const avatar = document.createElement("img");
+        avatar.className = "lb-avatar";
+        avatar.src = player.avatar_url || "pfpdefault.png";
+        avatar.alt = "";
+
+        const info = document.createElement("div");
+        info.className = "lb-info";
+
+        const name = document.createElement("h2");
+        name.textContent = player.display_name;
+
+        const completed = document.createElement("p");
+        completed.textContent = player.completed + "/" + result.totalLevels + " completed";
+
+        const points = document.createElement("span");
+        points.className = "lb-points";
+        points.textContent = player.points.toFixed(2) + " pts";
+
+        info.appendChild(name);
+        info.appendChild(completed);
+        row.appendChild(rank);
+        row.appendChild(avatar);
+        row.appendChild(info);
+        row.appendChild(points);
+        box.appendChild(row);
+      });
+    }
+
+    showLeaderboard();
+  </script>
+
+</body>
+</html>
