@@ -251,3 +251,23 @@ article {
   margin: 16px 0 0;
   color: var(--muted);
 }
+
+/* ---------- Profile picture and header buttons ---------- */
+.account {
+  align-items: center;
+}
+
+.account button {
+  background-color: transparent;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  object-fit: cover;
+}
