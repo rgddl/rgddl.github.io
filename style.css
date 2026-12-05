@@ -271,3 +271,200 @@ article {
   border-radius: 50%;
   object-fit: cover;
 }
+/* ---------- Player profile page ---------- */
+.profile-page {
+  max-width: 1100px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 32px;
+}
+
+.profile-main {
+  position: relative;
+  padding-top: 24px;
+}
+
+/* The banner sits at the top and fades into the page background */
+.profile-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 260px;
+  z-index: 0;
+  border-radius: 14px 14px 0 0;
+  background:
+    linear-gradient(to bottom, rgba(21, 16, 15, 0) 20%, var(--bg) 100%),
+    var(--banner, linear-gradient(135deg, #cc4125, #3a1f1a));
+  background-size: cover;
+  background-position: center;
+}
+
+.profile-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 28px;
+  padding-top: 90px;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+}
+
+.profile-avatar {
+  width: 150px;
+  height: 150px;
+  border: 4px solid var(--bg);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.edit-avatar {
+  position: absolute;
+  left: -4px;
+  bottom: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.edit-avatar:hover {
+  border-color: var(--accent);
+}
+
+.profile-info h1 {
+  margin: 0;
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+
+.rank-line {
+  margin: 6px 0 0;
+  font-size: 1.2rem;
+}
+
+.points-line {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.small {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.bio-label {
+  margin: 14px 0 0;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.bio {
+  margin: 0;
+}
+
+/* Recent activity box */
+.activity-box {
+  position: relative;
+  z-index: 1;
+  margin-top: 28px;
+  padding: 20px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.activity-box h2,
+.profile-levels h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.activity-box ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-box li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.activity-box li:last-child {
+  border-bottom: none;
+}
+
+/* Levels completed column */
+.profile-levels {
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
+}
+
+.completion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.completion .rank {
+  min-width: 40px;
+  font-size: 1.1rem;
+}
+
+.completion .name {
+  font-weight: 600;
+}
+
+/* The little tick on levels the player verified */
+.verified {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+/* On phones, stack the two columns */
+@media (max-width: 800px) {
+  .profile-page {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-levels {
+    padding-left: 0;
+    border-left: none;
+  }
+}
