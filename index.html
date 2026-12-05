@@ -31,6 +31,7 @@
   </header>
 
   <main>
+    <input type="search" id="level-search" class="search" placeholder="Search levels...">
     <div class="level-list" id="level-list">
       <p>Loading...</p>
     </div>
@@ -105,6 +106,15 @@
     }
 
     loadLevels();
+    
+    document.getElementById("level-search").addEventListener("input", function () {
+      const term = this.value.toLowerCase();
+
+      document.querySelectorAll(".level").forEach(function (row) {
+        row.hidden = !row.textContent.toLowerCase().includes(term);
+      });
+    });
+    
   </script>
 
 </body>
