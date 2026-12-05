@@ -35,6 +35,7 @@ async function setupHeader() {
 
   const signOutButton = document.createElement("button");
   signOutButton.type = "button";
+  signOutButton.style.backgroundColor = "transparent";
   signOutButton.className = "button";
   signOutButton.textContent = "Sign out";
   signOutButton.addEventListener("click", async function () {
