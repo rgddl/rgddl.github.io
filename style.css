@@ -45,8 +45,8 @@ body {
 .logo {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 80px;
+  height: 80px;
   border: 2px solid var(--accent);
   border-radius: 10px;
   font-size: 0.6rem;
