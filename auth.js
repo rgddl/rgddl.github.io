@@ -1,4 +1,4 @@
-// Connect to the database (this is now the ONLY place this line lives)
+// Connect to the database (this is the ONLY place this line lives)
 const db = supabase.createClient("https://pjzpwttzkjyyzsowksob.supabase.co", "sb_publishable_rYrj6PRtBoExhrnAEySWCQ_OZcHAdJK");
 
 // Change the header buttons depending on whether someone is logged in
@@ -15,7 +15,7 @@ async function setupHeader() {
     return;
   }
 
-  // Logged in: replace it with a profile picture and a Sign out button
+  // Logged in: replace it with a clickable profile picture and a Sign out button
   account.innerHTML = "";
 
   const avatar = document.createElement("img");
@@ -26,7 +26,12 @@ async function setupHeader() {
   avatar.style.objectFit = "cover";
   avatar.src = "pfpdefault.png";
   avatar.alt = "Your profile picture";
-  avatar.title = data.session.user.email;
+
+  // A link wrapped around the picture, so clicking it opens the profile page
+  const profileLink = document.createElement("a");
+  profileLink.href = "player.html";
+  profileLink.title = "View your profile";
+  profileLink.appendChild(avatar);
 
   const signOutButton = document.createElement("button");
   signOutButton.type = "button";
@@ -37,7 +42,7 @@ async function setupHeader() {
     window.location.href = "index.html";
   });
 
-  account.appendChild(avatar);
+  account.appendChild(profileLink);
   account.appendChild(signOutButton);
 }
 
