@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Player - RGDDL</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="logo">𑄝</span>
+      <span class="brand-name">RGDDL</span>
+    </a>
+
+    <nav>
+      <a href="index.html">LIST</a>
+      <a href="leaderboard.html">LEADERBOARD</a>
+      <a href="news.html">NEWS</a>
+    </nav>
+
+    <div class="account" id="account">
+      <a class="button primary" href="login.html">Log in</a>
+    </div>
+  </header>
+
+  <main class="profile-page">
+
+    <section class="profile-main">
+      <div class="profile-banner"></div>
+
+      <div class="profile-top">
+        <div class="avatar-wrap">
+          <img class="profile-avatar" src="pfpdefault.png" alt="Profile picture">
+          <button type="button" class="edit-avatar" title="Change picture">✎</button>
+        </div>
+
+        <div class="profile-info">
+          <h1>izombie</h1>
+          <p class="rank-line">Demonlist Rank #1</p>
+          <p class="points-line">6699.50 Points</p>
+          <p class="small">56/62 Completed</p>
+          <p class="small">Hardest: Rupture</p>
+          <p class="bio-label">Bio:</p>
+          <p class="bio">professional progress merchant</p>
+        </div>
+      </div>
+
+      <div class="activity-box">
+        <h2>Recent activity</h2>
+        <ul>
+          <li>Completed Rupture · 2 days ago</li>
+          <li>Verified Windy Landscape · 1 month ago</li>
+          <li>Completed Forest Temple · 2 months ago</li>
+        </ul>
+      </div>
+    </section>
+
+    <aside class="profile-levels">
+      <h2>Levels Completed</h2>
+
+        <div class="completion">
+          <span class="verified" title="Verified this level">✔</span>
+          <span class="rank">#1</span>
+          <span class="name">Rupture</span>
+          <span class="points">500.00 points</span>
+        </div>
+        <div class="completion">
+          <span class="verified" title="Verified this level">✔</span>
+          <span class="rank">#2</span>
+          <span class="name">Windy Landscape</span>
+          <span class="points">476.00 points</span>
+        </div>
+
+
+      </div>
+    </aside>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js"></script>
+
+</body>
+</html>
