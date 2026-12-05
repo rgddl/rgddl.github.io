@@ -505,3 +505,30 @@ article {
     border-left: none;
   }
 }
+
+/* ---------- Keep the header above everything ---------- */
+.site-header {
+  z-index: 100;
+}
+
+/* On phones */
+@media (max-width: 600px) {
+  .site-header {
+    padding: 10px 16px;
+  }
+
+  .brand {
+    order: 1;
+  }
+
+  .account {
+    order: 2;
+    margin-left: auto;
+  }
+
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
