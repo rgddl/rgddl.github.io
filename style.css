@@ -554,3 +554,60 @@ article {
 .level[hidden] {
   display: none;
 }
+
+/* ---------- Leaderboard ---------- */
+.leaderboard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 20px;
+  background:
+    linear-gradient(to left, var(--surface) 35%, rgba(33, 26, 25, 0.55)),
+    var(--banner, none);
+  background-color: var(--surface);
+  background-size: cover;
+  background-position: center left;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lb-row:hover {
+  border-color: var(--accent);
+}
+
+.lb-rank {
+  min-width: 48px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.lb-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.lb-info h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.lb-info p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.lb-points {
+  margin-left: auto;
+  font-weight: 800;
+}
