@@ -25,7 +25,7 @@
       <a href="news.html">NEWS</a>
     </nav>
 
-    <div class="account">
+    <div class="account" id="account">
       <a class="button primary" href="login.html">Log in</a>
     </div>
   </header>
@@ -37,9 +37,8 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js"></script>
   <script>
-  
-    const db = supabase.createClient("https://pjzpwttzkjyyzsowksob.supabase.co", "sb_publishable_rYrj6PRtBoExhrnAEySWCQ_OZcHAdJK");
 
     const LIST_SIZE = 80;
 
@@ -62,7 +61,7 @@
         .select("*")
         .order("rank");
 
-       if (error) {
+      if (error) {
         console.log(error);
         list.textContent = "Could not load the list: " + error.message;
         return;
