@@ -42,6 +42,9 @@
         <label for="password">Password</label>
         <input type="password" id="password" autocomplete="current-password">
 
+        <label for="username">Username (only needed when signing up)</label>
+        <input type="text" id="username" maxlength="24" autocomplete="username">
+
         <div class="auth-buttons">
           <button type="button" class="button primary" id="login-button">Log in</button>
           <button type="button" class="button" id="signup-button">Sign up</button>
@@ -71,15 +74,39 @@
     function getInputs() {
       return {
         email: document.getElementById("email").value.trim(),
-        password: document.getElementById("password").value
+        password: document.getElementById("password").value,
+        username: document.getElementById("username").value.trim()
       };
     }
 
     async function signUp() {
-      const { email, password } = getInputs();
+      const { email, password, username } = getInputs();
+
+      if (username.length < 2 || username.length > 24) {
+        message.textContent = "Username must be 2 to 24 characters.";
+        return;
+      }
+
       message.textContent = "Creating account...";
 
-      const { data, error } = await db.auth.signUp({ email: email, password: password });
+      // Check the username isn't taken
+      const safeName = username.replace(/[%_\\]/g, "\\$&");
+      const { data: existing } = await db
+        .from("players")
+        .select("id")
+        .ilike("display_name", safeName)
+        .limit(1);
+
+      if (existing && existing.length > 0) {
+        message.textContent = "That username is already taken.";
+        return;
+      }
+
+      const { data, error } = await db.auth.signUp({
+        email: email,
+        password: password,
+        options: { data: { display_name: username } }
+      });
 
       if (error) {
         message.textContent = error.message;
