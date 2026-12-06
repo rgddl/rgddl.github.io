@@ -50,7 +50,7 @@
           <p class="points-line" id="player-points">0.00 Points</p>
           <p class="small" id="player-completed">0/0 Completed</p>
           <p class="small">Hardest: -</p>
-          <p class="bio-label">Bio:</p>
+          <p class="bio-label">Bio: <button type="button" class="edit-bio" id="edit-bio" hidden>Edit</button></p>
           <p class="bio" id="player-bio">Loading...</p>
         </div>
       </div>
@@ -93,6 +93,17 @@
     </aside>
 
   </main>
+
+    <dialog id="bio-dialog" class="bio-dialog">
+    <h2>Edit your bio</h2>
+    <textarea id="bio-input" maxlength="200" rows="5"></textarea>
+    <p class="bio-count" id="bio-count">0/200</p>
+    <p class="bio-error" id="bio-error"></p>
+    <div class="dialog-buttons">
+      <button type="button" class="button" id="bio-cancel">Cancel</button>
+      <button type="button" class="button primary" id="bio-save">Save</button>
+    </div>
+  </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
@@ -334,6 +345,70 @@
       });
     }
 
+        // Pop-up for editing your own bio
+    function setupBioEditing(userId, currentBio) {
+      const editButton = document.getElementById("edit-bio");
+      const dialog = document.getElementById("bio-dialog");
+      const input = document.getElementById("bio-input");
+      const count = document.getElementById("bio-count");
+      const errorText = document.getElementById("bio-error");
+      const saveButton = document.getElementById("bio-save");
+      const cancelButton = document.getElementById("bio-cancel");
+      const bioText = document.getElementById("player-bio");
+
+      let savedBio = currentBio || "";
+
+      editButton.hidden = false;
+
+      function updateCount() {
+        count.textContent = input.value.length + "/200";
+      }
+
+      editButton.addEventListener("click", function () {
+        input.value = savedBio;
+        errorText.textContent = "";
+        updateCount();
+        dialog.showModal();
+        input.focus();
+      });
+
+      input.addEventListener("input", updateCount);
+
+      cancelButton.addEventListener("click", function () {
+        dialog.close();
+      });
+
+      saveButton.addEventListener("click", async function () {
+        const newBio = input.value.trim();
+
+        saveButton.disabled = true;
+        errorText.textContent = "";
+
+        const { data: rows, error } = await db
+          .from("players")
+          .update({ bio: newBio === "" ? null : newBio })
+          .eq("user_id", userId)
+          .select();
+
+        saveButton.disabled = false;
+
+        if (error) {
+          console.log(error);
+          errorText.textContent = "Could not save: " + error.message;
+          return;
+        }
+
+        if (!rows || rows.length === 0) {
+          errorText.textContent = "Could not save your bio.";
+          return;
+        }
+
+        savedBio = newBio;
+        bioText.textContent = newBio || "No bio yet.";
+        dialog.close();
+      });
+    }
+
     async function loadPlayer() {
       const params = new URLSearchParams(window.location.search);
       const id = params.get("id");
@@ -380,7 +455,9 @@
       if (session && data.user_id === session.user.id) {
         setupAvatarEditing(session.user.id);
         setupBannerEditing(session.user.id);
+        setupBioEditing(session.user.id, data.bio);
       }
+      
       const result = await loadStandings();
       const me = result
         ? result.standings.find(function (p) { return p.id === data.id; })
