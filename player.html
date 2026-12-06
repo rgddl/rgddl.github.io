@@ -49,7 +49,7 @@
           <p class="rank-line" id="player-rank">Demonlist Rank: -</p>
           <p class="points-line" id="player-points">0.00 Points</p>
           <p class="small" id="player-completed">0/0 Completed</p>
-          <p class="small">Hardest: -</p>
+          <p class="small" id="player-hardest">Hardest: -</p>
           <p class="bio-label">Bio: <button type="button" class="edit-bio" id="edit-bio" hidden>Edit</button></p>
           <p class="bio" id="player-bio">Loading...</p>
         </div>
@@ -57,7 +57,7 @@
 
       <div class="activity-box">
         <h2>Recent activity</h2>
-        <ul>
+        <ul id="activity-list">
           <li>Completed Forest Temple · 2 days ago · 03.12.2026</li>
           <li>Verified inferhito · 24 days ago · 11.11.26</li>
           <li>Verified white women · 1 month ago · 31.10.26</li>
@@ -71,27 +71,10 @@
     <aside class="profile-levels">
       <h2>Levels Completed</h2>
 
-        <div class="completion">
-          <span class="verified" title="Verified this level">✔</span>
-          <span class="rank">#1</span>
-          <span class="name">Rupture</span>
-          <span class="points">500.00 points</span>
-        </div>
-        <div class="completion">
-          <span class="verified" title="Verified this level">✔</span>
-          <span class="rank">#2</span>
-          <span class="name">Windy Landscape</span>
-          <span class="points">476.00 points</span>
-        </div>
-        <div class="completion">
-          <span class="rank">#3</span>
-          <span class="name">Forest Temple</span>
-          <span class="points">453.00 points</span>
-        </div>
-
+      <div id="completions">
       </div>
     </aside>
-
+    
   </main>
 
     <dialog id="bio-dialog" class="bio-dialog">
@@ -409,6 +392,127 @@
       });
     }
 
+    function formatDate(dateString) {
+      const parts = dateString.split("-");
+      return parts[2] + "." + parts[1] + "." + parts[0];
+    }
+
+    function timeAgo(dateString) {
+      const then = new Date(dateString + "T00:00:00");
+      const days = Math.floor((new Date() - then) / 86400000);
+
+      if (days <= 0) {
+        return "today";
+      }
+      if (days === 1) {
+        return "1 day ago";
+      }
+      if (days < 30) {
+        return days + " days ago";
+      }
+
+      const months = Math.floor(days / 30);
+      if (months === 1) {
+        return "1 month ago";
+      }
+      if (months < 12) {
+        return months + " months ago";
+      }
+
+      const years = Math.floor(days / 365);
+      return years === 1 ? "1 year ago" : years + " years ago";
+    }
+
+    async function loadProfileRecords(playerId) {
+      const { data: records, error } = await db
+        .from("records")
+        .select("is_verification, completed_at, levels(rank, name)")
+        .eq("player_id", playerId);
+
+      if (error) {
+        console.log(error);
+        return;
+      }
+
+      const valid = records.filter(function (r) { return r.levels; });
+
+      // ----- Levels completed (hardest first) -----
+      const byRank = valid.slice().sort(function (a, b) {
+        return a.levels.rank - b.levels.rank;
+      });
+
+      const completions = document.getElementById("completions");
+      completions.innerHTML = "";
+
+      if (byRank.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No completions yet.";
+        completions.appendChild(empty);
+      }
+
+      byRank.forEach(function (r) {
+        const card = document.createElement("div");
+        card.className = "completion";
+
+        if (r.is_verification) {
+          const tick = document.createElement("span");
+          tick.className = "verified";
+          tick.title = "Verified this level";
+          tick.textContent = "✔";
+          card.appendChild(tick);
+        }
+
+        const rank = document.createElement("span");
+        rank.className = "rank";
+        rank.textContent = "#" + r.levels.rank;
+
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = r.levels.name;
+
+        const points = document.createElement("span");
+        points.className = "points";
+        points.textContent = calcPoints(r.levels.rank).toFixed(2) + " points";
+
+        card.appendChild(rank);
+        card.appendChild(name);
+        card.appendChild(points);
+        completions.appendChild(card);
+      });
+
+      // ----- Hardest level -----
+      document.getElementById("player-hardest").textContent =
+        "Hardest: " + (byRank.length > 0 ? byRank[0].levels.name : "-");
+
+      // ----- Recent activity (newest first) -----
+      const byDate = valid.slice().sort(function (a, b) {
+        return (b.completed_at || "").localeCompare(a.completed_at || "");
+      });
+
+      const list = document.getElementById("activity-list");
+      list.innerHTML = "";
+
+      if (byDate.length === 0) {
+        const item = document.createElement("li");
+        item.textContent = "No activity yet.";
+        list.appendChild(item);
+      }
+
+      byDate.forEach(function (r) {
+        const item = document.createElement("li");
+        const verb = r.is_verification ? "Verified " : "Completed ";
+
+        let text = verb + r.levels.name;
+        if (r.completed_at) {
+          text += " · " + timeAgo(r.completed_at) + " · " + formatDate(r.completed_at);
+        }
+
+        item.textContent = text;
+        list.appendChild(item);
+      });
+    }
+    
     async function loadPlayer() {
       const params = new URLSearchParams(window.location.search);
       const id = params.get("id");
@@ -469,6 +573,8 @@
         (me ? me.points : 0).toFixed(2) + " Points";
       document.getElementById("player-completed").textContent =
         (me ? me.completed : 0) + "/" + (result ? result.totalLevels : 0) + " Completed";
+
+      await loadProfileRecords(data.id);
     }
 
     loadPlayer();
