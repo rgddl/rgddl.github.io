@@ -1,5 +1,5 @@
 // Connect to the database
-const db = supabase.createClient("YOUR_PROJECT_URL", "YOUR_KEY");
+const db = supabase.createClient("https://pjzpwttzkjyyzsowksob.supabase.co", "sb_publishable_rYrj6PRtBoExhrnAEySWCQ_OZcHAdJK");
 
 // Change the header buttons depending on whether someone is logged in
 async function setupHeader() {
