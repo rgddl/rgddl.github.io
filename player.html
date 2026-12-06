@@ -34,6 +34,8 @@
 
     <section class="profile-main">
       <div class="profile-banner"></div>
+      <button type="button" class="edit-banner" id="edit-banner" hidden>Change banner</button>
+      <input type="file" id="banner-file" accept="image/png,image/jpeg,image/webp" hidden>
 
       <div class="profile-top">
         <div class="avatar-wrap">
@@ -208,6 +210,130 @@
       });
     }
 
+        // Crop the centre to a 3:1 banner and shrink it so files stay small
+    function bannerResize(file, width, height) {
+      return new Promise(function (resolve, reject) {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+
+        img.onload = function () {
+          const targetRatio = width / height;
+          let sw = img.width;
+          let sh = img.width / targetRatio;
+
+          if (sh > img.height) {
+            sh = img.height;
+            sw = img.height * targetRatio;
+          }
+
+          const sx = (img.width - sw) / 2;
+          const sy = (img.height - sh) / 2;
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#15100f";
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+
+          URL.revokeObjectURL(objectUrl);
+          canvas.toBlob(function (blob) {
+            if (blob) {
+              resolve(blob);
+            } else {
+              reject(new Error("Could not process the image."));
+            }
+          }, "image/jpeg", 0.85);
+        };
+
+        img.onerror = function () {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("That file is not a valid image."));
+        };
+
+        img.src = objectUrl;
+      });
+    }
+
+    // Upload the banner, then save its link on the player row
+    async function uploadBanner(file, userId) {
+      const blob = await bannerResize(file, 1200, 400);
+      const path = userId + "/banner";
+
+      const { error: uploadError } = await db.storage
+        .from("banners")
+        .upload(path, blob, { upsert: true, contentType: "image/jpeg" });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const { data: pub } = db.storage.from("banners").getPublicUrl(path);
+      const url = pub.publicUrl + "?v=" + Date.now();
+
+      const { data: rows, error: saveError } = await db
+        .from("players")
+        .update({ banner_url: url })
+        .eq("user_id", userId)
+        .select();
+
+      if (saveError) {
+        throw saveError;
+      }
+
+      if (!rows || rows.length === 0) {
+        throw new Error("Could not save the banner to your profile.");
+      }
+
+      return url;
+    }
+
+    // Show the banner button and handle choosing a file (own profile only)
+    function setupBannerEditing(userId) {
+      const editButton = document.getElementById("edit-banner");
+      const fileInput = document.getElementById("banner-file");
+      const banner = document.querySelector(".profile-banner");
+
+      editButton.hidden = false;
+
+      editButton.addEventListener("click", function () {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", async function () {
+        const file = fileInput.files[0];
+        fileInput.value = "";
+
+        if (!file) {
+          return;
+        }
+
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+          alert("Please choose a PNG, JPG or WebP image.");
+          return;
+        }
+
+        if (file.size > 8 * 1024 * 1024) {
+          alert("That image is too big (8 MB maximum).");
+          return;
+        }
+
+        editButton.disabled = true;
+
+        try {
+          const url = await uploadBanner(file, userId);
+          banner.style.setProperty("--banner", 'url("' + encodeURI(url) + '")');
+        } catch (err) {
+          console.log(err);
+          alert("Upload failed: " + err.message);
+        }
+
+        editButton.disabled = false;
+      });
+    }
+
     async function loadPlayer() {
       const params = new URLSearchParams(window.location.search);
       const id = params.get("id");
@@ -253,8 +379,8 @@
       // Only the owner of this profile gets the edit button
       if (session && data.user_id === session.user.id) {
         setupAvatarEditing(session.user.id);
+        setupBannerEditing(session.user.id);
       }
-
       const result = await loadStandings();
       const me = result
         ? result.standings.find(function (p) { return p.id === data.id; })
