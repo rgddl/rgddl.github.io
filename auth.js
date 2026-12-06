@@ -67,7 +67,7 @@ async function setupHeader() {
   if (isAdmin === true && menu) {
     const adminLink = document.createElement("a");
     adminLink.href = "admin.html";
-    adminLink.textContent = "ADMIN";
+    adminLink.textContent = "+";
 
     if (window.location.pathname.endsWith("admin.html")) {
       adminLink.className = "active";
