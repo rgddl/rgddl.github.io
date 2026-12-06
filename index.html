@@ -40,20 +40,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
   <script src="search.js"></script>
+  <script src="stats.js"></script>
   <script>
-
-    const LIST_SIZE = 80;
-
-    function calcPoints(rank) {
-      const top = 500;
-      const bottom = 10;
-
-      if (rank >= LIST_SIZE) {
-        return bottom;
-      }
-
-      return Math.round(top * Math.pow(bottom / top, (rank - 1) / (LIST_SIZE - 1)));
-    }
 
     async function loadLevels() {
       const list = document.getElementById("level-list");
@@ -96,7 +84,7 @@
 
         const points = document.createElement("span");
         points.className = "points";
-        points.textContent = calcPoints(level.rank) + " pts";
+        points.textContent = calcPoints(level.rank).toFixed(2) + " pts";
 
         info.appendChild(name);
         info.appendChild(creator);
