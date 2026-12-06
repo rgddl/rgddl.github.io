@@ -8,7 +8,7 @@ function calcPoints(rank) {
     return bottom;
   }
 
-  return Math.round(top * Math.pow(bottom / top, (rank - 1) / (LIST_SIZE - 1)));
+  return Math.round(top * Math.pow(bottom / top, (rank - 1) / (LIST_SIZE - 1)) * 100) / 100;
 }
 
 // Find points, players, leaderboard ranks
