@@ -611,3 +611,7 @@ article {
   margin-left: auto;
   font-weight: 800;
 }
+
+.lb-row[hidden] {
+  display: none;
+}
