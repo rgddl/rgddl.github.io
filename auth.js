@@ -1,4 +1,4 @@
-// Connect to the database
+// Connect to the database (this is the ONLY place this line lives)
 const db = supabase.createClient("https://pjzpwttzkjyyzsowksob.supabase.co", "sb_publishable_rYrj6PRtBoExhrnAEySWCQ_OZcHAdJK");
 
 // Change the header buttons depending on whether someone is logged in
@@ -59,11 +59,6 @@ async function setupHeader() {
   if (player && player.avatar_url) {
     avatar.src = player.avatar_url;
   }
-}
-
-  if (player && player.avatar_url) {
-    avatar.src = player.avatar_url;
-  }
 
   // Show an Admin tab in the menu, only for admins
   const { data: isAdmin } = await db.rpc("is_admin");
@@ -72,7 +67,7 @@ async function setupHeader() {
   if (isAdmin === true && menu) {
     const adminLink = document.createElement("a");
     adminLink.href = "admin.html";
-    adminLink.textContent = "+";
+    adminLink.textContent = "ADMIN";
 
     if (window.location.pathname.endsWith("admin.html")) {
       adminLink.className = "active";
