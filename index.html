@@ -39,6 +39,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
+  <script src="search.js"></script>
   <script>
 
     const LIST_SIZE = 80;
@@ -74,6 +75,8 @@
         const row = document.createElement("a");
         row.className = "level";
         row.href = "#";
+        row.dataset.name = level.name.toLowerCase();
+        row.dataset.rank = String(level.rank);
 
         const rank = document.createElement("span");
         rank.className = "rank";
@@ -107,13 +110,7 @@
 
     loadLevels();
     
-    document.getElementById("level-search").addEventListener("input", function () {
-      const term = this.value.toLowerCase();
-
-      document.querySelectorAll(".level").forEach(function (row) {
-        row.hidden = !row.textContent.toLowerCase().includes(term);
-      });
-    });
+    setupSearch("level-search", ".level");
     
   </script>
 
