@@ -740,3 +740,7 @@ article {
   font-size: 1rem;
   cursor: pointer;
 }
+
+.admin-card {
+  max-width: 520px;
+}
