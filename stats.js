@@ -51,7 +51,7 @@ async function loadStandings() {
         display_name: player.display_name,
         avatar_url: player.avatar_url,
         banner_url: player.banner_url,
-        points: totals[player.id].points,
+        points: Math.round(totals[player.id].points * 100) / 100,
         completed: totals[player.id].completed
       };
     });
