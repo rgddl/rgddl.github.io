@@ -58,12 +58,7 @@
       <div class="activity-box">
         <h2>Recent activity</h2>
         <ul id="activity-list">
-          <li>Completed Forest Temple · 2 days ago · 03.12.2026</li>
-          <li>Verified inferhito · 24 days ago · 11.11.26</li>
-          <li>Verified white women · 1 month ago · 31.10.26</li>
-          <li>Verified AREA 52 · 1 month ago · 21.10.26</li>
-          <li>Verified Rupture · 3 Months Ago · 05.09.26</li>
-          <li>Verified Windy Landscape · 7 months ago · 22.04.26</li>
+          <li>Loading...</li>
         </ul>
       </div>
     </section>
@@ -486,10 +481,12 @@
         "Hardest: " + (byRank.length > 0 ? byRank[0].levels.name : "-");
 
       // ----- Recent activity (newest first) -----
-      const byDate = valid.slice().sort(function (a, b) {
-        return (b.completed_at || "").localeCompare(a.completed_at || "");
-      });
-
+      const byDate = valid
+        .filter(function (r) { return r.completed_at; })
+        .sort(function (a, b) {
+          return b.completed_at.localeCompare(a.completed_at);
+        });
+      
       const list = document.getElementById("activity-list");
       list.innerHTML = "";
 
