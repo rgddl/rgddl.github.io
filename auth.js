@@ -1,4 +1,4 @@
-// Connect to the database (this is the ONLY place this line lives)
+// Connect to the database
 const db = supabase.createClient("https://pjzpwttzkjyyzsowksob.supabase.co", "sb_publishable_rYrj6PRtBoExhrnAEySWCQ_OZcHAdJK");
 
 // Change the header buttons depending on whether someone is logged in
@@ -50,5 +50,17 @@ async function setupHeader() {
   account.appendChild(profileLink);
   account.appendChild(signOutButton);
 }
+
+
+  // Use the player's own picture if they have uploaded one
+  const { data: me } = await db
+    .from("players")
+    .select("avatar_url")
+    .eq("user_id", data.session.user.id)
+    .maybeSingle();
+
+  if (me && me.avatar_url) {
+    avatar.src = me.avatar_url;
+  }
 
 setupHeader();
