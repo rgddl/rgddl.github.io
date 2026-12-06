@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - RGDDL</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="logo">𑄝</span>
+      <span class="brand-name">RGDDL</span>
+    </a>
+
+    <nav>
+      <a href="index.html">LIST</a>
+      <a href="leaderboard.html">LEADERBOARD</a>
+      <a href="news.html">NEWS</a>
+    </nav>
+
+    <div class="account" id="account">
+      <a class="button primary" href="login.html">Log in</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="auth-card admin-card">
+
+      <div id="denied">
+        <h1>Admin</h1>
+        <p id="denied-text">Checking your access...</p>
+      </div>
+
+      <div id="admin-form" hidden>
+        <h1>Add a level</h1>
+
+        <label for="level-rank">Rank (position on the list)</label>
+        <input type="number" id="level-rank" min="1" step="1">
+
+        <label for="level-name">Level name</label>
+        <input type="text" id="level-name" maxlength="100">
+
+        <label for="level-creator">Creator</label>
+        <input type="text" id="level-creator" maxlength="100">
+
+        <label for="level-verifier">Verifier</label>
+        <input type="text" id="level-verifier" maxlength="100">
+
+        <label for="level-video">Video link (optional)</label>
+        <input type="text" id="level-video" placeholder="https://...">
+
+        <div class="auth-buttons">
+          <button type="button" class="button primary" id="add-level-button">Add level</button>
+        </div>
+      </div>
+
+      <p class="message" id="message"></p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js"></script>
+  <script>
+    const message = document.getElementById("message");
+
+    async function checkAdmin() {
+      const deniedText = document.getElementById("denied-text");
+
+      const { data: sessionData } = await db.auth.getSession();
+      if (!sessionData.session) {
+        deniedText.textContent = "Log in to continue.";
+        return;
+      }
+
+      const { data, error } = await db.rpc("is_admin");
+
+      if (error || data !== true) {
+        deniedText.textContent = "You don't have access to this page.";
+        return;
+      }
+
+      document.getElementById("denied").hidden = true;
+      document.getElementById("admin-form").hidden = false;
+    }
+
+    async function addLevel() {
+      const rank = parseInt(document.getElementById("level-rank").value, 10);
+      const name = document.getElementById("level-name").value.trim();
+      const creator = document.getElementById("level-creator").value.trim();
+      const verifier = document.getElementById("level-verifier").value.trim();
+      const video = document.getElementById("level-video").value.trim();
+
+      if (!Number.isInteger(rank) || rank < 1) {
+        message.textContent = "Enter a rank of 1 or higher.";
+        return;
+      }
+
+      if (name === "" || creator === "") {
+        message.textContent = "Name and creator are required.";
+        return;
+      }
+
+      const button = document.getElementById("add-level-button");
+      button.disabled = true;
+      message.textContent = "Adding...";
+
+      const { error } = await db.rpc("add_level", {
+        p_rank: rank,
+        p_name: name,
+        p_creator: creator,
+        p_verifier: verifier,
+        p_video_url: video
+      });
+
+      button.disabled = false;
+
+      if (error) {
+        console.log(error);
+        message.textContent = "Could not add the level: " + error.message;
+        return;
+      }
+
+      message.textContent = "Added " + name + ". Levels at or below #" + rank + " moved down one place.";
+
+      document.getElementById("level-rank").value = rank + 1;
+      document.getElementById("level-name").value = "";
+      document.getElementById("level-creator").value = "";
+      document.getElementById("level-video").value = "";
+    }
+
+    document.getElementById("add-level-button").addEventListener("click", addLevel);
+    checkAdmin();
+  </script>
+
+</body>
+</html>
