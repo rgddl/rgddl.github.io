@@ -61,4 +61,25 @@ async function setupHeader() {
   }
 }
 
+  if (player && player.avatar_url) {
+    avatar.src = player.avatar_url;
+  }
+
+  // Show an Admin tab in the menu, only for admins
+  const { data: isAdmin } = await db.rpc("is_admin");
+  const menu = document.querySelector(".site-header nav");
+
+  if (isAdmin === true && menu) {
+    const adminLink = document.createElement("a");
+    adminLink.href = "admin.html";
+    adminLink.textContent = "+";
+
+    if (window.location.pathname.endsWith("admin.html")) {
+      adminLink.className = "active";
+    }
+
+    menu.appendChild(adminLink);
+  }
+}
+
 setupHeader();
