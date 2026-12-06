@@ -37,8 +37,9 @@
 
       <div class="profile-top">
         <div class="avatar-wrap">
-          <img class="profile-avatar" src="pfpdefault.png" alt="Profile picture">
-          <button type="button" class="edit-avatar" title="Change picture">✎</button>
+          <img class="profile-avatar" id="profile-avatar" src="pfpdefault.png" alt="Profile picture">
+          <button type="button" class="edit-avatar" id="edit-avatar" title="Change picture" hidden>✎</button>
+          <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp" hidden>
         </div>
 
         <div class="profile-info">
@@ -95,25 +96,136 @@
   <script src="auth.js"></script>
   <script src="stats.js"></script>
 
-    <script>
+  <script>
+    // Crop to a square and shrink it
+    function squareResize(file, size) {
+      return new Promise(function (resolve, reject) {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+
+        img.onload = function () {
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          canvas.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+          URL.revokeObjectURL(objectUrl);
+          canvas.toBlob(function (blob) {
+            if (blob) {
+              resolve(blob);
+            } else {
+              reject(new Error("Could not process the image."));
+            }
+          }, "image/png");
+        };
+
+        img.onerror = function () {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("That file is not a valid image."));
+        };
+
+        img.src = objectUrl;
+      });
+    }
+
+    // Upload the picture, then save its link on the player row
+    async function uploadAvatar(file, userId) {
+      const blob = await squareResize(file, 256);
+      const path = userId + "/avatar";
+
+      const { error: uploadError } = await db.storage
+        .from("avatars")
+        .upload(path, blob, { upsert: true, contentType: "image/png" });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const { data: pub } = db.storage.from("avatars").getPublicUrl(path);
+      const url = pub.publicUrl + "?v=" + Date.now();
+
+      const { data: rows, error: saveError } = await db
+        .from("players")
+        .update({ avatar_url: url })
+        .eq("user_id", userId)
+        .select();
+
+      if (saveError) {
+        throw saveError;
+      }
+
+      if (!rows || rows.length === 0) {
+        throw new Error("Could not save the picture to your profile.");
+      }
+
+      return url;
+    }
+
+    // Show the edit button and handle choosing a file
+    function setupAvatarEditing(userId) {
+      const editButton = document.getElementById("edit-avatar");
+      const fileInput = document.getElementById("avatar-file");
+      const picture = document.getElementById("profile-avatar");
+
+      editButton.hidden = false;
+
+      editButton.addEventListener("click", function () {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", async function () {
+        const file = fileInput.files[0];
+        fileInput.value = "";
+
+        if (!file) {
+          return;
+        }
+
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+          alert("Please choose a PNG, JPG or WebP image.");
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          alert("That image is too big (5 MB maximum).");
+          return;
+        }
+
+        editButton.disabled = true;
+
+        try {
+          picture.src = await uploadAvatar(file, userId);
+        } catch (err) {
+          console.log(err);
+          alert("Upload failed: " + err.message);
+        }
+
+        editButton.disabled = false;
+      });
+    }
+
     async function loadPlayer() {
       const params = new URLSearchParams(window.location.search);
       const id = params.get("id");
 
+      const { data: sessionData } = await db.auth.getSession();
+      const session = sessionData.session;
+
       let query = db.from("players").select("*");
 
       if (id) {
-        // A link like player.html?id=1 shows that player
         query = query.eq("id", id);
       } else {
-        // A plain player.html shows YOUR profile if you're logged in
-        const { data: sessionData } = await db.auth.getSession();
-        if (!sessionData.session) {
+        if (!session) {
           document.getElementById("player-name").textContent = "Not logged in";
           document.getElementById("player-bio").textContent = "Log in to see your profile.";
           return;
         }
-        query = query.eq("user_id", sessionData.session.user.id);
+        query = query.eq("user_id", session.user.id);
       }
 
       const { data, error } = await query.maybeSingle();
@@ -130,7 +242,18 @@
 
       document.getElementById("player-name").textContent = data.display_name;
       document.getElementById("player-bio").textContent = data.bio || "No bio yet.";
+      document.getElementById("profile-avatar").src = data.avatar_url || "pfpdefault.png";
       document.title = data.display_name + " - RGDDL";
+
+      if (data.banner_url) {
+        document.querySelector(".profile-banner").style
+          .setProperty("--banner", 'url("' + encodeURI(data.banner_url) + '")');
+      }
+
+      // Only the owner of this profile gets the edit button
+      if (session && data.user_id === session.user.id) {
+        setupAvatarEditing(session.user.id);
+      }
 
       const result = await loadStandings();
       const me = result
@@ -144,7 +267,7 @@
       document.getElementById("player-completed").textContent =
         (me ? me.completed : 0) + "/" + (result ? result.totalLevels : 0) + " Completed";
     }
-      
+
     loadPlayer();
   </script>
   
