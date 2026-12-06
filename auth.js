@@ -1,5 +1,5 @@
 // Connect to the database
-const db = supabase.createClient("https://pjzpwttzkjyyzsowksob.supabase.co", "sb_publishable_rYrj6PRtBoExhrnAEySWCQ_OZcHAdJK");
+const db = supabase.createClient("YOUR_PROJECT_URL", "YOUR_KEY");
 
 // Change the header buttons depending on whether someone is logged in
 async function setupHeader() {
@@ -27,7 +27,6 @@ async function setupHeader() {
   avatar.src = "pfpdefault.png";
   avatar.alt = "Your profile picture";
 
-  // A link wrapped around the picture, so clicking it opens the profile page
   const profileLink = document.createElement("a");
   profileLink.href = "player.html";
   profileLink.title = "View your profile";
@@ -35,13 +34,13 @@ async function setupHeader() {
 
   const signOutButton = document.createElement("button");
   signOutButton.type = "button";
+  signOutButton.className = "button";
+  signOutButton.textContent = "Sign out";
   signOutButton.style.backgroundColor = "transparent";
   signOutButton.style.fontFamily = "inherit";
   signOutButton.style.fontSize = "1rem";
   signOutButton.style.color = "inherit";
   signOutButton.style.cursor = "pointer";
-  signOutButton.className = "button";
-  signOutButton.textContent = "Sign out";
   signOutButton.addEventListener("click", async function () {
     await db.auth.signOut();
     window.location.href = "index.html";
@@ -49,18 +48,17 @@ async function setupHeader() {
 
   account.appendChild(profileLink);
   account.appendChild(signOutButton);
-}
-
 
   // Use the player's own picture if they have uploaded one
-  const { data: me } = await db
+  const { data: player } = await db
     .from("players")
     .select("avatar_url")
     .eq("user_id", data.session.user.id)
     .maybeSingle();
 
-  if (me && me.avatar_url) {
-    avatar.src = me.avatar_url;
+  if (player && player.avatar_url) {
+    avatar.src = player.avatar_url;
   }
+}
 
 setupHeader();
