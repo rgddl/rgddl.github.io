@@ -31,6 +31,7 @@
   </header>
 
   <main>
+    <input type="search" id="player-search" class="search" placeholder="Search players...">
     <div class="leaderboard" id="leaderboard">
       <p>Loading...</p>
     </div>
@@ -39,6 +40,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
   <script src="stats.js"></script>
+  <script src="search.js"></script>
   <script>
     async function showLeaderboard() {
       const box = document.getElementById("leaderboard");
@@ -60,6 +62,8 @@
         const row = document.createElement("a");
         row.className = "lb-row";
         row.href = "player.html?id=" + player.id;
+        row.dataset.name = player.display_name.toLowerCase();
+        row.dataset.rank = String(player.rank);
 
         if (player.banner_url) {
           row.style.setProperty("--banner", 'url("' + encodeURI(player.banner_url) + '")');
@@ -98,6 +102,7 @@
     }
 
     showLeaderboard();
+    setupSearch("player-search", ".lb-row");
   </script>
 
 </body>
