@@ -177,23 +177,96 @@
         </section>
 
         <!-- Tool: add profiles -->
+               <!-- Tool: add profiles -->
         <section class="tool" id="tool-add-profiles" hidden>
           <a class="back-link" href="#">← Back to admin</a>
+
           <div class="auth-card admin-card">
             <h1>Add a profile</h1>
-            <p class="hint">Coming next.</p>
+            <p class="hint">For players without an account. Add their completions afterwards in Edit profiles.</p>
+
+            <label for="pa-name">Username</label>
+            <input type="text" id="pa-name" maxlength="24">
+
+            <label for="pa-bio">Bio (optional)</label>
+            <textarea id="pa-bio" rows="3" maxlength="200"></textarea>
+
+            <label for="pa-avatar">Profile picture (optional)</label>
+            <input type="file" id="pa-avatar" accept="image/png,image/jpeg,image/webp">
+            <p class="hint">Cropped to a square.</p>
+
+            <label for="pa-banner">Banner (optional)</label>
+            <input type="file" id="pa-banner" accept="image/png,image/jpeg,image/webp">
+            <p class="hint">Cropped to 3:1.</p>
+
+            <div class="auth-buttons">
+              <button type="button" class="button primary" id="pa-button">Add profile</button>
+            </div>
+
+            <p class="message" id="pa-message"></p>
           </div>
         </section>
 
         <!-- Tool: edit profiles -->
         <section class="tool" id="tool-edit-profiles" hidden>
           <a class="back-link" href="#">← Back to admin</a>
+
           <div class="auth-card admin-card">
             <h1>Edit a profile</h1>
-            <p class="hint">Coming next.</p>
+
+            <label for="pe-select">Choose a player</label>
+            <select id="pe-select"></select>
+
+            <div id="pe-form" hidden>
+              <label for="pe-name">Username</label>
+              <input type="text" id="pe-name" maxlength="24">
+
+              <label for="pe-bio">Bio</label>
+              <textarea id="pe-bio" rows="3" maxlength="200"></textarea>
+
+              <label for="pe-avatar">Profile picture</label>
+              <img id="pe-avatar-preview" class="edit-preview" alt="" hidden>
+              <label class="check" id="pe-avatar-remove-row" hidden>
+                <input type="checkbox" id="pe-avatar-remove">
+                Remove the current picture
+              </label>
+              <input type="file" id="pe-avatar" accept="image/png,image/jpeg,image/webp">
+
+              <label for="pe-banner">Banner</label>
+              <img id="pe-banner-preview" class="edit-preview" alt="" hidden>
+              <label class="check" id="pe-banner-remove-row" hidden>
+                <input type="checkbox" id="pe-banner-remove">
+                Remove the current banner
+              </label>
+              <input type="file" id="pe-banner" accept="image/png,image/jpeg,image/webp">
+
+              <div class="auth-buttons">
+                <button type="button" class="button primary" id="pe-save">Save profile</button>
+              </div>
+
+              <h2 class="section-title">Completions</h2>
+              <div id="pe-records" class="record-list"></div>
+
+              <label for="pe-ranks">Add levels by rank</label>
+              <input type="text" id="pe-ranks" placeholder="e.g. 1, 2, 5, 9">
+
+              <label class="check">
+                <input type="checkbox" id="pe-verification">
+                These are verifications
+              </label>
+
+              <label for="pe-date">Date (leave empty for no date)</label>
+              <input type="date" id="pe-date">
+
+              <div class="auth-buttons">
+                <button type="button" class="button primary" id="pe-add-records">Add records</button>
+              </div>
+            </div>
+
+            <p class="message" id="pe-message"></p>
           </div>
         </section>
-
+        
       </div>
     </div>
   </main>
@@ -202,6 +275,7 @@
   <script src="auth.js"></script>
   <script src="image.js"></script>
   <script src="admin-levels.js"></script>
+  <script src="admin-players.js"></script>
   <script>
     const tools = ["add-levels", "edit-levels", "add-profiles", "edit-profiles"];
 
@@ -218,6 +292,10 @@
 
       if (active === "edit-levels") {
         refreshEditLevels();
+      }
+
+      if (active === "edit-profiles") {
+        refreshEditProfiles();
       }
     }
 
@@ -241,6 +319,7 @@
       document.getElementById("admin-area").hidden = false;
 
       startLevelTools();
+      startPlayerTools();
       route();
       window.addEventListener("hashchange", route);
     }
