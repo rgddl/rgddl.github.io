@@ -69,27 +69,71 @@
         const rank = document.createElement("span");
         rank.className = "rank";
         rank.textContent = "#" + level.rank;
+        row.appendChild(rank);
+
+        if (level.thumbnail_url) {
+          const thumb = document.createElement("img");
+          thumb.className = "level-thumb";
+          thumb.src = level.thumbnail_url;
+          thumb.alt = "";
+          thumb.loading = "lazy";
+          row.appendChild(thumb);
+        }
 
         const info = document.createElement("div");
         info.className = "level-info";
 
         const name = document.createElement("h2");
         name.textContent = level.name;
+        info.appendChild(name);
 
-        const creator = document.createElement("p");
-        creator.textContent = "by " + level.creator;
+        const publisher = document.createElement("p");
+        publisher.textContent = "Published by " + level.creator;
+        info.appendChild(publisher);
 
-        const verifier = document.createElement("p");
-        verifier.textContent = "Verified by " + level.verifier;
+        // Collabs get a + that shows every creator when clicked
+        if (level.is_collab && level.collab_creators && level.collab_creators.length > 0) {
+          const toggle = document.createElement("span");
+          toggle.className = "collab-toggle";
+          toggle.textContent = "+";
+          toggle.title = "Show all creators";
+          toggle.setAttribute("role", "button");
+          toggle.setAttribute("tabindex", "0");
+
+          const creatorsLine = document.createElement("p");
+          creatorsLine.className = "collab-list";
+          creatorsLine.textContent = "Creators: " + level.collab_creators.join(", ");
+          creatorsLine.hidden = true;
+
+          function toggleCreators(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            creatorsLine.hidden = !creatorsLine.hidden;
+            toggle.textContent = creatorsLine.hidden ? "+" : "−";
+          }
+
+          toggle.addEventListener("click", toggleCreators);
+          toggle.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              toggleCreators(event);
+            }
+          });
+
+          publisher.appendChild(document.createTextNode(" "));
+          publisher.appendChild(toggle);
+          info.appendChild(creatorsLine);
+        }
+
+        if (level.verifier) {
+          const verifier = document.createElement("p");
+          verifier.textContent = "Verified by " + level.verifier;
+          info.appendChild(verifier);
+        }
 
         const points = document.createElement("span");
         points.className = "points";
         points.textContent = calcPoints(level.rank).toFixed(2) + " pts";
 
-        info.appendChild(name);
-        info.appendChild(creator);
-        info.appendChild(verifier);
-        row.appendChild(rank);
         row.appendChild(info);
         row.appendChild(points);
         list.appendChild(row);
