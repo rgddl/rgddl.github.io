@@ -744,3 +744,82 @@ article {
 .admin-card {
   max-width: 520px;
 }
+
+/* ---------- Admin form extras ---------- */
+.auth-card textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.auth-card textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.auth-card input[type="checkbox"] {
+  width: auto;
+  margin-right: 8px;
+}
+
+.auth-card label.check {
+  display: flex;
+  align-items: center;
+  color: var(--text);
+}
+
+.auth-card input[type="file"] {
+  padding: 8px;
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Level thumbnails and collab + ---------- */
+.level-thumb {
+  width: 128px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: var(--bg);
+}
+
+.collab-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--accent);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.collab-toggle:hover {
+  border-color: var(--accent);
+}
+
+.collab-list {
+  font-size: 0.95rem;
+}
+
+@media (max-width: 600px) {
+  .level-thumb {
+    width: 88px;
+    height: 50px;
+  }
+}
