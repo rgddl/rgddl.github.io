@@ -47,14 +47,32 @@
         <label for="level-name">Level name</label>
         <input type="text" id="level-name" maxlength="100">
 
-        <label for="level-creator">Creator</label>
+        <label for="level-creator">Published by (shown on the list)</label>
         <input type="text" id="level-creator" maxlength="100">
+
+        <label class="check">
+          <input type="checkbox" id="level-collab">
+          This level is a collab
+        </label>
+
+        <div id="collab-box" hidden>
+          <label for="level-collab-names">All creators (one per line, include the publisher)</label>
+          <textarea id="level-collab-names" rows="4"></textarea>
+        </div>
 
         <label for="level-verifier">Verifier</label>
         <input type="text" id="level-verifier" maxlength="100">
 
         <label for="level-video">Video link (optional)</label>
         <input type="text" id="level-video" placeholder="https://...">
+
+        <label for="level-thumb">Thumbnail (optional, shown on the list)</label>
+        <input type="file" id="level-thumb" accept="image/png,image/jpeg,image/webp">
+        <p class="hint">Cropped to 16:9.</p>
+
+        <label for="level-banner">Banner (optional, wide image)</label>
+        <input type="file" id="level-banner" accept="image/png,image/jpeg,image/webp">
+        <p class="hint">Cropped to 3:1. Saved for the level's own page later.</p>
 
         <div class="auth-buttons">
           <button type="button" class="button primary" id="add-level-button">Add level</button>
@@ -67,6 +85,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
+  <script src="images.js"></script>
   <script>
     const message = document.getElementById("message");
 
@@ -90,12 +109,47 @@
       document.getElementById("admin-form").hidden = false;
     }
 
+    // Returns a problem description, or "" if the file is fine
+    function checkImageFile(file) {
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+        return "Images must be PNG, JPG or WebP.";
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        return "That image is too big (8 MB maximum).";
+      }
+      return "";
+    }
+
+    async function uploadLevelImage(file, folder, name, width, height) {
+      const blob = await cropToJpeg(file, width, height);
+      const path = folder + "/" + name + ".jpg";
+
+      const { error } = await db.storage
+        .from("levels")
+        .upload(path, blob, { contentType: "image/jpeg" });
+
+      if (error) {
+        throw error;
+      }
+
+      const { data } = db.storage.from("levels").getPublicUrl(path);
+      return data.publicUrl;
+    }
+
     async function addLevel() {
       const rank = parseInt(document.getElementById("level-rank").value, 10);
       const name = document.getElementById("level-name").value.trim();
       const creator = document.getElementById("level-creator").value.trim();
       const verifier = document.getElementById("level-verifier").value.trim();
       const video = document.getElementById("level-video").value.trim();
+      const isCollab = document.getElementById("level-collab").checked;
+      const thumbFile = document.getElementById("level-thumb").files[0];
+      const bannerFile = document.getElementById("level-banner").files[0];
+
+      const collabNames = document.getElementById("level-collab-names").value
+        .split(/[\n,]+/)
+        .map(function (n) { return n.trim(); })
+        .filter(function (n) { return n !== ""; });
 
       if (!Number.isInteger(rank) || rank < 1) {
         message.textContent = "Enter a rank of 1 or higher.";
@@ -103,37 +157,83 @@
       }
 
       if (name === "" || creator === "") {
-        message.textContent = "Name and creator are required.";
+        message.textContent = "Name and published-by are required.";
         return;
+      }
+
+      if (isCollab && collabNames.length < 2) {
+        message.textContent = "List at least two creators for a collab (one per line).";
+        return;
+      }
+
+      const files = [thumbFile, bannerFile].filter(Boolean);
+      for (let i = 0; i < files.length; i++) {
+        const problem = checkImageFile(files[i]);
+        if (problem) {
+          message.textContent = problem;
+          return;
+        }
       }
 
       const button = document.getElementById("add-level-button");
       button.disabled = true;
-      message.textContent = "Adding...";
 
-      const { error } = await db.rpc("add_level", {
-        p_rank: rank,
-        p_name: name,
-        p_creator: creator,
-        p_verifier: verifier,
-        p_video_url: video
-      });
+      try {
+        let thumbUrl = null;
+        let bannerUrl = null;
+        const folder = crypto.randomUUID();
 
-      button.disabled = false;
+        if (thumbFile) {
+          message.textContent = "Uploading thumbnail...";
+          thumbUrl = await uploadLevelImage(thumbFile, folder, "thumbnail", 640, 360);
+        }
 
-      if (error) {
-        console.log(error);
-        message.textContent = "Could not add the level: " + error.message;
+        if (bannerFile) {
+          message.textContent = "Uploading banner...";
+          bannerUrl = await uploadLevelImage(bannerFile, folder, "banner", 1200, 400);
+        }
+
+        message.textContent = "Adding...";
+
+        const { error } = await db.rpc("add_level", {
+          p_rank: rank,
+          p_name: name,
+          p_creator: creator,
+          p_verifier: verifier,
+          p_video_url: video,
+          p_is_collab: isCollab,
+          p_collab_creators: isCollab ? collabNames : null,
+          p_thumbnail_url: thumbUrl,
+          p_banner_url: bannerUrl
+        });
+
+        if (error) {
+          throw error;
+        }
+      } catch (err) {
+        console.log(err);
+        message.textContent = "Could not add the level: " + err.message;
+        button.disabled = false;
         return;
       }
 
+      button.disabled = false;
       message.textContent = "Added " + name + ". Levels at or below #" + rank + " moved down one place.";
 
       document.getElementById("level-rank").value = rank + 1;
       document.getElementById("level-name").value = "";
       document.getElementById("level-creator").value = "";
+      document.getElementById("level-collab").checked = false;
+      document.getElementById("collab-box").hidden = true;
+      document.getElementById("level-collab-names").value = "";
       document.getElementById("level-video").value = "";
+      document.getElementById("level-thumb").value = "";
+      document.getElementById("level-banner").value = "";
     }
+
+    document.getElementById("level-collab").addEventListener("change", function () {
+      document.getElementById("collab-box").hidden = !this.checked;
+    });
 
     document.getElementById("add-level-button").addEventListener("click", addLevel);
     checkAdmin();
