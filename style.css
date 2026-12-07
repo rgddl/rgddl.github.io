@@ -881,3 +881,13 @@ article {
 .back-link:hover {
   color: var(--text);
 }
+
+/* ---------- Level banners on profile completions ---------- */
+.completion {
+  background:
+    linear-gradient(to right, var(--surface) 35%, rgba(33, 26, 25, 0.55)),
+    var(--banner, none);
+  background-color: var(--surface);
+  background-size: cover;
+  background-position: center right;
+}
