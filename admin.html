@@ -31,63 +31,195 @@
   </header>
 
   <main>
-    <div class="auth-card admin-card">
+    <div class="admin-wrap">
 
-      <div id="denied">
+      <div id="denied" class="auth-card admin-card">
         <h1>Admin</h1>
         <p id="denied-text">Checking your access...</p>
       </div>
 
-      <div id="admin-form" hidden>
-        <h1>Add a level</h1>
+      <div id="admin-area" hidden>
 
-        <label for="level-rank">Rank (position on the list)</label>
-        <input type="number" id="level-rank" min="1" step="1">
+        <!-- The menu with the four buttons -->
+        <section id="hub">
+          <h1>Admin</h1>
+          <p class="subtitle">What would you like to do?</p>
 
-        <label for="level-name">Level name</label>
-        <input type="text" id="level-name" maxlength="100">
+          <div class="hub">
+            <a class="hub-card" href="#add-levels">
+              <h2>Add levels</h2>
+              <p>Place a new level on the list.</p>
+            </a>
+            <a class="hub-card" href="#edit-levels">
+              <h2>Edit levels</h2>
+              <p>Change a level's details, images or position.</p>
+            </a>
+            <a class="hub-card" href="#add-profiles">
+              <h2>Add profiles</h2>
+              <p>Create a player, with banner and records.</p>
+            </a>
+            <a class="hub-card" href="#edit-profiles">
+              <h2>Edit profiles</h2>
+              <p>Rename players and add or remove records.</p>
+            </a>
+          </div>
+        </section>
 
-        <label for="level-creator">Published by (shown on the list)</label>
-        <input type="text" id="level-creator" maxlength="100">
+        <!-- Tool: add levels -->
+        <section class="tool" id="tool-add-levels" hidden>
+          <a class="back-link" href="#">← Back to admin</a>
 
-        <label class="check">
-          <input type="checkbox" id="level-collab">
-          This level is a collab
-        </label>
+          <div class="auth-card admin-card">
+            <h1>Add a level</h1>
 
-        <div id="collab-box" hidden>
-          <label for="level-collab-names">All creators (one per line, include the publisher)</label>
-          <textarea id="level-collab-names" rows="4"></textarea>
-        </div>
+            <label for="add-rank">Rank (position on the list)</label>
+            <input type="number" id="add-rank" min="1" step="1">
 
-        <label for="level-verifier">Verifier</label>
-        <input type="text" id="level-verifier" maxlength="100">
+            <label for="add-name">Level name</label>
+            <input type="text" id="add-name" maxlength="100">
 
-        <label for="level-video">Video link (optional)</label>
-        <input type="text" id="level-video" placeholder="https://...">
+            <label for="add-creator">Published by (shown on the list)</label>
+            <input type="text" id="add-creator" maxlength="100">
 
-        <label for="level-thumb">Thumbnail (optional, shown on the list)</label>
-        <input type="file" id="level-thumb" accept="image/png,image/jpeg,image/webp">
-        <p class="hint">Cropped to 16:9.</p>
+            <label class="check">
+              <input type="checkbox" id="add-collab">
+              This level is a collab
+            </label>
 
-        <label for="level-banner">Banner (optional, wide image)</label>
-        <input type="file" id="level-banner" accept="image/png,image/jpeg,image/webp">
-        <p class="hint">Cropped to 3:1. Saved for the level's own page later.</p>
+            <div id="add-collab-box" hidden>
+              <label for="add-collab-names">All creators (one per line, include the publisher)</label>
+              <textarea id="add-collab-names" rows="4"></textarea>
+            </div>
 
-        <div class="auth-buttons">
-          <button type="button" class="button primary" id="add-level-button">Add level</button>
-        </div>
+            <label for="add-verifier">Verifier</label>
+            <input type="text" id="add-verifier" maxlength="100">
+
+            <label for="add-video">Video link (optional)</label>
+            <input type="text" id="add-video" placeholder="https://...">
+
+            <label for="add-thumb">Thumbnail (optional, shown on the list)</label>
+            <input type="file" id="add-thumb" accept="image/png,image/jpeg,image/webp">
+            <p class="hint">Cropped to 16:9.</p>
+
+            <label for="add-banner">Banner (optional, wide image)</label>
+            <input type="file" id="add-banner" accept="image/png,image/jpeg,image/webp">
+            <p class="hint">Cropped to 3:1.</p>
+
+            <div class="auth-buttons">
+              <button type="button" class="button primary" id="add-button">Add level</button>
+            </div>
+
+            <p class="message" id="add-message"></p>
+          </div>
+        </section>
+
+        <!-- Tool: edit levels -->
+        <section class="tool" id="tool-edit-levels" hidden>
+          <a class="back-link" href="#">← Back to admin</a>
+
+          <div class="auth-card admin-card">
+            <h1>Edit a level</h1>
+
+            <label for="edit-select">Choose a level</label>
+            <select id="edit-select"></select>
+
+            <div id="edit-form" hidden>
+              <label for="edit-rank">Rank (position on the list)</label>
+              <input type="number" id="edit-rank" min="1" step="1">
+
+              <label for="edit-name">Level name</label>
+              <input type="text" id="edit-name" maxlength="100">
+
+              <label for="edit-creator">Published by (shown on the list)</label>
+              <input type="text" id="edit-creator" maxlength="100">
+
+              <label class="check">
+                <input type="checkbox" id="edit-collab">
+                This level is a collab
+              </label>
+
+              <div id="edit-collab-box" hidden>
+                <label for="edit-collab-names">All creators (one per line, include the publisher)</label>
+                <textarea id="edit-collab-names" rows="4"></textarea>
+              </div>
+
+              <label for="edit-verifier">Verifier</label>
+              <input type="text" id="edit-verifier" maxlength="100">
+
+              <label for="edit-video">Video link</label>
+              <input type="text" id="edit-video" placeholder="https://...">
+
+              <label for="edit-thumb">Thumbnail</label>
+              <img id="edit-thumb-preview" class="edit-preview" alt="" hidden>
+              <label class="check" id="edit-thumb-remove-row" hidden>
+                <input type="checkbox" id="edit-thumb-remove">
+                Remove the current thumbnail
+              </label>
+              <input type="file" id="edit-thumb" accept="image/png,image/jpeg,image/webp">
+              <p class="hint">Choose a file to replace it. Cropped to 16:9.</p>
+
+              <label for="edit-banner">Banner</label>
+              <img id="edit-banner-preview" class="edit-preview" alt="" hidden>
+              <label class="check" id="edit-banner-remove-row" hidden>
+                <input type="checkbox" id="edit-banner-remove">
+                Remove the current banner
+              </label>
+              <input type="file" id="edit-banner" accept="image/png,image/jpeg,image/webp">
+              <p class="hint">Choose a file to replace it. Cropped to 3:1.</p>
+
+              <div class="auth-buttons">
+                <button type="button" class="button primary" id="edit-save">Save changes</button>
+              </div>
+            </div>
+
+            <p class="message" id="edit-message"></p>
+          </div>
+        </section>
+
+        <!-- Tool: add profiles (coming next) -->
+        <section class="tool" id="tool-add-profiles" hidden>
+          <a class="back-link" href="#">← Back to admin</a>
+          <div class="auth-card admin-card">
+            <h1>Add a profile</h1>
+            <p class="hint">Coming next.</p>
+          </div>
+        </section>
+
+        <!-- Tool: edit profiles (coming next) -->
+        <section class="tool" id="tool-edit-profiles" hidden>
+          <a class="back-link" href="#">← Back to admin</a>
+          <div class="auth-card admin-card">
+            <h1>Edit a profile</h1>
+            <p class="hint">Coming next.</p>
+          </div>
+        </section>
+
       </div>
-
-      <p class="message" id="message"></p>
     </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
   <script src="image.js"></script>
+  <script src="admin-levels.js"></script>
   <script>
-    const message = document.getElementById("message");
+    const tools = ["add-levels", "edit-levels", "add-profiles", "edit-profiles"];
+
+    // Show the menu, or the tool named in the address (admin.html#edit-levels)
+    function route() {
+      const name = window.location.hash.slice(1);
+      const active = tools.includes(name) ? name : "";
+
+      document.getElementById("hub").hidden = active !== "";
+
+      tools.forEach(function (tool) {
+        document.getElementById("tool-" + tool).hidden = tool !== active;
+      });
+
+      if (active === "edit-levels") {
+        refreshEditLevels();
+      }
+    }
 
     async function checkAdmin() {
       const deniedText = document.getElementById("denied-text");
@@ -106,136 +238,13 @@
       }
 
       document.getElementById("denied").hidden = true;
-      document.getElementById("admin-form").hidden = false;
+      document.getElementById("admin-area").hidden = false;
+
+      startLevelTools();
+      route();
+      window.addEventListener("hashchange", route);
     }
 
-    // Returns a problem description, or "" if the file is fine
-    function checkImageFile(file) {
-      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-        return "Images must be PNG, JPG or WebP.";
-      }
-      if (file.size > 8 * 1024 * 1024) {
-        return "That image is too big (8 MB maximum).";
-      }
-      return "";
-    }
-
-    async function uploadLevelImage(file, folder, name, width, height) {
-      const blob = await cropToJpeg(file, width, height);
-      const path = folder + "/" + name + ".jpg";
-
-      const { error } = await db.storage
-        .from("levels")
-        .upload(path, blob, { contentType: "image/jpeg" });
-
-      if (error) {
-        throw error;
-      }
-
-      const { data } = db.storage.from("levels").getPublicUrl(path);
-      return data.publicUrl;
-    }
-
-    async function addLevel() {
-      const rank = parseInt(document.getElementById("level-rank").value, 10);
-      const name = document.getElementById("level-name").value.trim();
-      const creator = document.getElementById("level-creator").value.trim();
-      const verifier = document.getElementById("level-verifier").value.trim();
-      const video = document.getElementById("level-video").value.trim();
-      const isCollab = document.getElementById("level-collab").checked;
-      const thumbFile = document.getElementById("level-thumb").files[0];
-      const bannerFile = document.getElementById("level-banner").files[0];
-
-      const collabNames = document.getElementById("level-collab-names").value
-        .split(/[\n,]+/)
-        .map(function (n) { return n.trim(); })
-        .filter(function (n) { return n !== ""; });
-
-      if (!Number.isInteger(rank) || rank < 1) {
-        message.textContent = "Enter a rank of 1 or higher.";
-        return;
-      }
-
-      if (name === "" || creator === "") {
-        message.textContent = "Name and published-by are required.";
-        return;
-      }
-
-      if (isCollab && collabNames.length < 2) {
-        message.textContent = "List at least two creators for a collab (one per line).";
-        return;
-      }
-
-      const files = [thumbFile, bannerFile].filter(Boolean);
-      for (let i = 0; i < files.length; i++) {
-        const problem = checkImageFile(files[i]);
-        if (problem) {
-          message.textContent = problem;
-          return;
-        }
-      }
-
-      const button = document.getElementById("add-level-button");
-      button.disabled = true;
-
-      try {
-        let thumbUrl = null;
-        let bannerUrl = null;
-        const folder = crypto.randomUUID();
-
-        if (thumbFile) {
-          message.textContent = "Uploading thumbnail...";
-          thumbUrl = await uploadLevelImage(thumbFile, folder, "thumbnail", 640, 360);
-        }
-
-        if (bannerFile) {
-          message.textContent = "Uploading banner...";
-          bannerUrl = await uploadLevelImage(bannerFile, folder, "banner", 1200, 400);
-        }
-
-        message.textContent = "Adding...";
-
-        const { error } = await db.rpc("add_level", {
-          p_rank: rank,
-          p_name: name,
-          p_creator: creator,
-          p_verifier: verifier,
-          p_video_url: video,
-          p_is_collab: isCollab,
-          p_collab_creators: isCollab ? collabNames : null,
-          p_thumbnail_url: thumbUrl,
-          p_banner_url: bannerUrl
-        });
-
-        if (error) {
-          throw error;
-        }
-      } catch (err) {
-        console.log(err);
-        message.textContent = "Could not add the level: " + err.message;
-        button.disabled = false;
-        return;
-      }
-
-      button.disabled = false;
-      message.textContent = "Added " + name + ". Levels at or below #" + rank + " moved down one place.";
-
-      document.getElementById("level-rank").value = rank + 1;
-      document.getElementById("level-name").value = "";
-      document.getElementById("level-creator").value = "";
-      document.getElementById("level-collab").checked = false;
-      document.getElementById("collab-box").hidden = true;
-      document.getElementById("level-collab-names").value = "";
-      document.getElementById("level-video").value = "";
-      document.getElementById("level-thumb").value = "";
-      document.getElementById("level-banner").value = "";
-    }
-
-    document.getElementById("level-collab").addEventListener("change", function () {
-      document.getElementById("collab-box").hidden = !this.checked;
-    });
-
-    document.getElementById("add-level-button").addEventListener("click", addLevel);
     checkAdmin();
   </script>
 
