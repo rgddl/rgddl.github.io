@@ -833,3 +833,51 @@ article {
   background-size: cover;
   background-position: center right;
 }
+
+/* ---------- Admin menu ---------- */
+.admin-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.hub {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.hub-card {
+  display: block;
+  padding: 24px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.hub-card:hover {
+  border-color: var(--accent);
+}
+
+.hub-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+}
+
+.hub-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.back-link:hover {
+  color: var(--text);
+}
