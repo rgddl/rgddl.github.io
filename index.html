@@ -65,6 +65,9 @@
         row.href = "#";
         row.dataset.name = level.name.toLowerCase();
         row.dataset.rank = String(level.rank);
+        if (level.banner_url) {
+          row.style.setProperty("--banner", 'url("' + encodeURI(level.banner_url) + '")');
+        }
 
         const rank = document.createElement("span");
         rank.className = "rank";
