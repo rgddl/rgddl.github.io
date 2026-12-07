@@ -43,6 +43,38 @@
   <script src="stats.js"></script>
   <script>
 
+    // Works out a YouTube thumbnail from a video link, or returns null
+    function youtubeThumb(url) {
+      if (!url) {
+        return null;
+      }
+
+      let id = null;
+
+      try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.replace(/^www\./, "");
+
+        if (host === "youtu.be") {
+          id = parsed.pathname.slice(1);
+        } else if (host === "youtube.com" || host === "m.youtube.com") {
+          if (parsed.pathname === "/watch") {
+            id = parsed.searchParams.get("v");
+          } else if (/^\/(embed|shorts|live)\//.test(parsed.pathname)) {
+            id = parsed.pathname.split("/")[2];
+          }
+        }
+      } catch (err) {
+        return null;
+      }
+
+      if (id && /^[A-Za-z0-9_-]{11}$/.test(id)) {
+        return "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
+      }
+
+      return null;
+    }
+
     async function loadLevels() {
       const list = document.getElementById("level-list");
 
@@ -74,12 +106,25 @@
         rank.textContent = "#" + level.rank;
         row.appendChild(rank);
 
-        if (level.thumbnail_url) {
+        const thumbUrl = youtubeThumb(level.video_url) || level.thumbnail_url;
+
+        if (thumbUrl) {
           const thumb = document.createElement("img");
           thumb.className = "level-thumb";
-          thumb.src = level.thumbnail_url;
+          thumb.src = thumbUrl;
           thumb.alt = "";
           thumb.loading = "lazy";
+
+          // If the video's thumbnail can't load
+          // fall back to the uploaded one, or hide the picture
+          thumb.addEventListener("error", function () {
+            if (level.thumbnail_url && thumb.src !== level.thumbnail_url) {
+              thumb.src = level.thumbnail_url;
+            } else {
+              thumb.remove();
+            }
+          });
+
           row.appendChild(thumb);
         }
 
