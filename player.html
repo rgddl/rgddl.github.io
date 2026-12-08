@@ -421,7 +421,7 @@
     async function loadProfileRecords(playerId) {
       const { data: records, error } = await db
         .from("records")
-        .select("is_verification, completed_at, levels(rank, name, banner_url)")
+        .select("is_verification, completed_at, levels(id, rank, name, banner_url)")
         .eq("player_id", playerId);
 
       if (error) {
@@ -447,8 +447,9 @@
       }
 
       byRank.forEach(function (r) {
-        const card = document.createElement("div");
+        const card = document.createElement("a");
         card.className = "completion";
+        card.href = "level.html?id=" + r.levels.id;
         if (r.levels.banner_url) {
           card.style.setProperty("--banner", 'url("' + encodeURI(r.levels.banner_url) + '")');
         }
