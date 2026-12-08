@@ -1095,3 +1095,13 @@ article {
   inset: 0;
   border-radius: 12px;
 }
+
+/* ---------- Completion cards link to their level ---------- */
+a.completion {
+  color: var(--text);
+  text-decoration: none;
+}
+
+a.completion:hover {
+  border-color: var(--accent);
+}
