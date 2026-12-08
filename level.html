@@ -201,7 +201,7 @@
       // ----- Victors -----
       const { data: records, error: recordError } = await db
         .from("records")
-        .select("is_verification, completed_at, victor_order, created_at, players(id, display_name, avatar_url)")
+        .select("is_verification, completed_at, victor_order, created_at, proof_url, players(id, display_name, avatar_url)")
         .eq("level_id", level.id);
 
       const section = el("section", "victors");
@@ -223,10 +223,14 @@
         .filter(function (r) { return !r.is_verification; })
         .sort(victorSort);
 
-      // One row for a player; the label is a number, or a tick for the verifier
       function buildRow(r, label) {
-        const row = el("a", "victor-row");
-        row.href = "player.html?id=" + r.players.id;
+        const row = el("div", "victor-row");
+
+        // Invisible link over the whole row: opens the player's profile
+        const cover = el("a", "victor-cover");
+        cover.href = "player.html?id=" + r.players.id;
+        cover.setAttribute("aria-label", "Open " + r.players.display_name);
+        row.appendChild(cover);
 
         const mark = el("span", "victor-num", label);
         if (label === "✔") {
@@ -242,7 +246,21 @@
         avatar.loading = "lazy";
         row.appendChild(avatar);
 
-        row.appendChild(el("span", "victor-name", r.players.display_name));
+        // The name links to their video; verifiers fall back to the level's video
+        const videoUrl = r.proof_url || (r.is_verification ? level.video_url : null);
+        const name = el("span", "victor-name");
+
+        if (videoUrl && /^https?:\/\//.test(videoUrl)) {
+          const nameLink = el("a", "name-link", r.players.display_name);
+          nameLink.href = videoUrl;
+          nameLink.target = "_blank";
+          nameLink.rel = "noopener noreferrer";
+          name.appendChild(nameLink);
+        } else {
+          name.textContent = r.players.display_name;
+        }
+
+        row.appendChild(name);
 
         if (r.completed_at) {
           row.appendChild(el("span", "victor-date", formatDate(r.completed_at)));
@@ -250,7 +268,7 @@
 
         return row;
       }
-
+      
       // The verifier gets their own section, not counted as a victor
       if (verifiers.length > 0) {
         section.appendChild(el("h2", "", "Verifier"));
