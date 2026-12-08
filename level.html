@@ -142,7 +142,19 @@
         hero.style.setProperty("--banner", 'url("' + encodeURI(level.banner_url) + '")');
       }
 
-      hero.appendChild(el("h1", "", level.name));
+      const title = el("h1");
+
+      if (level.video_url) {
+        const titleLink = el("a", "name-link", level.name);
+        titleLink.href = level.video_url;
+        titleLink.target = "_blank";
+        titleLink.rel = "noopener noreferrer";
+        title.appendChild(titleLink);
+      } else {
+        title.textContent = level.name;
+      }
+
+      hero.appendChild(title);
 
       const meta = el("div", "level-meta");
       meta.appendChild(el("p", "", "Published by " + level.creator));
