@@ -1084,3 +1084,14 @@ article {
   position: relative;
   z-index: 2;
 }
+
+/* ---------- Victor rows with video links ---------- */
+.victor-row {
+  position: relative;
+}
+
+.victor-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
