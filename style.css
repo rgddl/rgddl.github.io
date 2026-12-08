@@ -1057,3 +1057,30 @@ article {
   margin-left: auto;
   color: var(--muted);
 }
+
+/* ---------- Level rows and name links ---------- */
+.level {
+  position: relative;
+}
+
+.level-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+.name-link {
+  position: relative;
+  z-index: 2;
+  color: inherit;
+  text-decoration: none;
+}
+
+.name-link:hover {
+  text-decoration: underline;
+}
+
+.collab-toggle {
+  position: relative;
+  z-index: 2;
+}
