@@ -282,12 +282,18 @@
         <!-- Tool: review submissions -->
         <section class="tool" id="tool-review" hidden>
           <a class="back-link" href="#">← Back to admin</a>
+          <h1>Review submissions</h1>
 
-          <div class="auth-card admin-card">
-            <h1>Review submissions</h1>
-            <div id="review-list" class="review-list"></div>
-            <p class="message" id="review-message"></p>
+          <div class="review-layout">
+            <aside class="review-sidebar">
+              <h2>Pending records</h2>
+              <div id="review-queue" class="review-queue"></div>
+            </aside>
+
+            <div id="review-detail"></div>
           </div>
+
+          <p class="message" id="review-message"></p>
         </section>
         
       </div>
@@ -313,6 +319,7 @@
 
       tools.forEach(function (tool) {
         document.getElementById("tool-" + tool).hidden = tool !== active;
+        document.querySelector("main").classList.toggle("wide", active === "review");
       });
 
       if (active === "edit-levels") {
