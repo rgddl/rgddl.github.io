@@ -92,47 +92,45 @@
       list.innerHTML = "";
 
       data.forEach(function (level) {
-        const row = document.createElement("a");
+        const row = document.createElement("div");
         row.className = "level";
-        row.href = "level.html?id=" + level.id;
         row.dataset.name = level.name.toLowerCase();
         row.dataset.rank = String(level.rank);
+
         if (level.banner_url) {
           row.style.setProperty("--banner", 'url("' + encodeURI(level.banner_url) + '")');
         }
+
+        // Invisible link covering the whole row: opens the level page
+        const cover = document.createElement("a");
+        cover.className = "level-cover";
+        cover.href = "level.html?id=" + level.id;
+        cover.setAttribute("aria-label", "Open " + level.name);
+        row.appendChild(cover);
 
         const rank = document.createElement("span");
         rank.className = "rank";
         rank.textContent = "#" + level.rank;
         row.appendChild(rank);
 
-        const thumbUrl = youtubeThumb(level.video_url) || level.thumbnail_url;
-
-        if (thumbUrl) {
-          const thumb = document.createElement("img");
-          thumb.className = "level-thumb";
-          thumb.src = thumbUrl;
-          thumb.alt = "";
-          thumb.loading = "lazy";
-
-          // If the video's thumbnail can't load
-          // fall back to the uploaded one, or hide the picture
-          thumb.addEventListener("error", function () {
-            if (level.thumbnail_url && thumb.src !== level.thumbnail_url) {
-              thumb.src = level.thumbnail_url;
-            } else {
-              thumb.remove();
-            }
-          });
-
-          row.appendChild(thumb);
-        }
-
         const info = document.createElement("div");
         info.className = "level-info";
 
+        // The name links to the verification video when there is one
         const name = document.createElement("h2");
-        name.textContent = level.name;
+
+        if (level.video_url) {
+          const nameLink = document.createElement("a");
+          nameLink.className = "name-link";
+          nameLink.href = level.video_url;
+          nameLink.target = "_blank";
+          nameLink.rel = "noopener noreferrer";
+          nameLink.textContent = level.name;
+          name.appendChild(nameLink);
+        } else {
+          name.textContent = level.name;
+        }
+
         info.appendChild(name);
 
         const publisher = document.createElement("p");
@@ -187,7 +185,7 @@
         list.appendChild(row);
       });
     }
-
+    
     loadLevels();
     
     setupSearch("level-search", ".level");
