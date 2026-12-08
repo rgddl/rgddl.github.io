@@ -94,7 +94,7 @@
       data.forEach(function (level) {
         const row = document.createElement("a");
         row.className = "level";
-        row.href = "#";
+        row.href = "level.html?id=" + level.id;
         row.dataset.name = level.name.toLowerCase();
         row.dataset.rank = String(level.rank);
         if (level.banner_url) {
