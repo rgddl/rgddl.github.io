@@ -284,6 +284,7 @@
   <script src="image.js"></script>
   <script src="admin-levels.js"></script>
   <script src="admin-players.js"></script>
+  <script src="admin-victors.js"></script>
   <script>
     const tools = ["add-levels", "edit-levels", "add-profiles", "edit-profiles"];
 
@@ -328,6 +329,7 @@
 
       startLevelTools();
       startPlayerTools();
+      setupVictors();
       route();
       window.addEventListener("hashchange", route);
     }
