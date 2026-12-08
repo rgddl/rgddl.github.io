@@ -34,7 +34,7 @@ function setupVictors() {
 
     const { data, error } = await db
       .from("records")
-      .select("is_verification, completed_at, victor_order, created_at, players(display_name)")
+      .select("is_verification, completed_at, victor_order, created_at, proof_url, players(display_name)")
       .eq("level_id", select.value);
 
     if (error) {
@@ -46,7 +46,11 @@ function setupVictors() {
     box.value = data
       .filter(function (r) { return r.players && !r.is_verification; })
       .sort(sortVictors)
-      .map(function (r) { return r.players.display_name; })
+      .map(function (r) {
+        return r.proof_url
+          ? r.players.display_name + " | " + r.proof_url
+          : r.players.display_name;
+      })
       .join("\n");
   }
 
