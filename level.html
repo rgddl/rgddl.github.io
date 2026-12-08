@@ -36,13 +36,31 @@
     </div>
   </main>
 
-    <dialog id="submit-dialog" class="bio-dialog">
+  <dialog id="submit-dialog" class="bio-dialog">
     <h2>Submit a record</h2>
 
     <label for="submit-file">Screenshot of your completion</label>
     <input type="file" id="submit-file" accept="image/png,image/jpeg,image/webp">
 
-    <label for="submit-note">Note (optional)</label>
+    <label for="submit-video">Video link (optional)</label>
+    <input type="text" id="submit-video" placeholder="https://...">
+
+    <div class="dialog-row">
+      <div>
+        <label for="submit-attempts">Attempts</label>
+        <input type="number" id="submit-attempts" min="1" step="1">
+      </div>
+      <div>
+        <label for="submit-enjoyment">Enjoyment /100</label>
+        <input type="number" id="submit-enjoyment" min="0" max="100" step="1">
+      </div>
+      <div>
+        <label for="submit-placement">Personal placement</label>
+        <input type="number" id="submit-placement" min="1" step="1">
+      </div>
+    </div>
+
+    <label for="submit-note">Extra notes (optional)</label>
     <textarea id="submit-note" maxlength="300" rows="3"></textarea>
 
     <p class="bio-error" id="submit-error"></p>
@@ -124,7 +142,24 @@
       return aDate.localeCompare(bDate) || a.created_at.localeCompare(b.created_at);
     }
 
-        async function setupSubmit(level, box) {
+    // Reads an optional whole number from a box
+    function readNumber(input, min, max, label) {
+      const text = input.value.trim();
+
+      if (text === "") {
+        return { value: null };
+      }
+
+      const n = Number(text);
+
+      if (!Number.isInteger(n) || n < min || n > max) {
+        return { error: label + " must be a whole number from " + min + " to " + max + "." };
+      }
+
+      return { value: n };
+    }
+
+    async function setupSubmit(level, box) {
       const { data: sessionData } = await db.auth.getSession();
       const session = sessionData.session;
 
@@ -157,12 +192,20 @@
 
       const dialog = document.getElementById("submit-dialog");
       const fileInput = document.getElementById("submit-file");
+      const videoInput = document.getElementById("submit-video");
+      const attemptsInput = document.getElementById("submit-attempts");
+      const enjoymentInput = document.getElementById("submit-enjoyment");
+      const placementInput = document.getElementById("submit-placement");
       const noteInput = document.getElementById("submit-note");
       const errorText = document.getElementById("submit-error");
       const sendButton = document.getElementById("submit-send");
 
       openButton.addEventListener("click", function () {
         fileInput.value = "";
+        videoInput.value = "";
+        attemptsInput.value = "";
+        enjoymentInput.value = "";
+        placementInput.value = "";
         noteInput.value = "";
         errorText.textContent = "";
         dialog.showModal();
@@ -191,6 +234,22 @@
           return;
         }
 
+        const video = videoInput.value.trim();
+        if (video !== "" && !/^https?:\/\//.test(video)) {
+          errorText.textContent = "The video link must start with http:// or https://";
+          return;
+        }
+
+        const attempts = readNumber(attemptsInput, 1, 10000000, "Attempts");
+        const enjoyment = readNumber(enjoymentInput, 0, 100, "Enjoyment");
+        const placement = readNumber(placementInput, 1, 1000, "Personal placement");
+        const problem = [attempts, enjoyment, placement].find(function (r) { return r.error; });
+
+        if (problem) {
+          errorText.textContent = problem.error;
+          return;
+        }
+
         sendButton.disabled = true;
         errorText.textContent = "Uploading...";
 
@@ -211,7 +270,11 @@
           const { error } = await db.rpc("submit_record", {
             p_level_id: level.id,
             p_proof_url: pub.publicUrl,
-            p_note: noteInput.value
+            p_note: noteInput.value,
+            p_attempts: attempts.value,
+            p_enjoyment: enjoyment.value,
+            p_placement: placement.value,
+            p_video_url: video === "" ? null : video
           });
 
           if (error) {
