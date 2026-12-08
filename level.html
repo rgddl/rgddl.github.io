@@ -36,9 +36,27 @@
     </div>
   </main>
 
+    <dialog id="submit-dialog" class="bio-dialog">
+    <h2>Submit a record</h2>
+
+    <label for="submit-file">Screenshot of your completion</label>
+    <input type="file" id="submit-file" accept="image/png,image/jpeg,image/webp">
+
+    <label for="submit-note">Note (optional)</label>
+    <textarea id="submit-note" maxlength="300" rows="3"></textarea>
+
+    <p class="bio-error" id="submit-error"></p>
+
+    <div class="dialog-buttons">
+      <button type="button" class="button" id="submit-cancel">Cancel</button>
+      <button type="button" class="button primary" id="submit-send">Submit</button>
+    </div>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
   <script src="stats.js"></script>
+  <script src="image.js"></script>
   <script>
     function el(tag, className, text) {
       const node = document.createElement(tag);
@@ -104,6 +122,113 @@
       }
 
       return aDate.localeCompare(bDate) || a.created_at.localeCompare(b.created_at);
+    }
+
+        async function setupSubmit(level, box) {
+      const { data: sessionData } = await db.auth.getSession();
+      const session = sessionData.session;
+
+      if (!session) {
+        const loginLink = el("a", "button", "Log in to submit a record");
+        loginLink.href = "login.html";
+        box.appendChild(loginLink);
+        return;
+      }
+
+      const { data: status } = await db.rpc("get_my_submission", { p_level_id: level.id });
+
+      if (status === "pending") {
+        box.appendChild(el("p", "submit-note", "Your submission is waiting for review."));
+        return;
+      }
+
+      if (status === "approved") {
+        box.appendChild(el("p", "submit-note", "You have beaten this level."));
+        return;
+      }
+
+      if (status === "rejected") {
+        box.appendChild(el("p", "submit-note", "Your last submission was rejected. You can submit again."));
+      }
+
+      const openButton = el("button", "button primary", "Submit a record");
+      openButton.type = "button";
+      box.appendChild(openButton);
+
+      const dialog = document.getElementById("submit-dialog");
+      const fileInput = document.getElementById("submit-file");
+      const noteInput = document.getElementById("submit-note");
+      const errorText = document.getElementById("submit-error");
+      const sendButton = document.getElementById("submit-send");
+
+      openButton.addEventListener("click", function () {
+        fileInput.value = "";
+        noteInput.value = "";
+        errorText.textContent = "";
+        dialog.showModal();
+      });
+
+      document.getElementById("submit-cancel").addEventListener("click", function () {
+        dialog.close();
+      });
+
+      sendButton.addEventListener("click", async function () {
+        const file = fileInput.files[0];
+        errorText.textContent = "";
+
+        if (!file) {
+          errorText.textContent = "Choose a screenshot first.";
+          return;
+        }
+
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+          errorText.textContent = "The screenshot must be a PNG, JPG or WebP image.";
+          return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+          errorText.textContent = "That image is too big (10 MB maximum).";
+          return;
+        }
+
+        sendButton.disabled = true;
+        errorText.textContent = "Uploading...";
+
+        try {
+          const blob = await resizeToJpeg(file, 1600);
+          const path = session.user.id + "/" + crypto.randomUUID() + ".jpg";
+
+          const { error: uploadError } = await db.storage
+            .from("submissions")
+            .upload(path, blob, { contentType: "image/jpeg" });
+
+          if (uploadError) {
+            throw uploadError;
+          }
+
+          const { data: pub } = db.storage.from("submissions").getPublicUrl(path);
+
+          const { error } = await db.rpc("submit_record", {
+            p_level_id: level.id,
+            p_proof_url: pub.publicUrl,
+            p_note: noteInput.value
+          });
+
+          if (error) {
+            throw error;
+          }
+        } catch (err) {
+          console.log(err);
+          errorText.textContent = "Could not submit: " + err.message;
+          sendButton.disabled = false;
+          return;
+        }
+
+        sendButton.disabled = false;
+        dialog.close();
+        box.innerHTML = "";
+        box.appendChild(el("p", "submit-note", "Submitted! Your record is waiting for review."));
+      });
     }
 
     async function loadLevelPage() {
@@ -197,6 +322,11 @@
         link.style.marginTop = "20px";
         root.appendChild(link);
       }
+
+            // ----- Submit a record -----
+      const submitBox = el("div", "submit-box");
+      root.appendChild(submitBox);
+      await setupSubmit(level, submitBox);
 
       // ----- Victors -----
       const { data: records, error: recordError } = await db
