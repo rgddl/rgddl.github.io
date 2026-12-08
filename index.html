@@ -43,38 +43,6 @@
   <script src="stats.js"></script>
   <script>
 
-    // Works out a YouTube thumbnail from a video link, or returns null
-    function youtubeThumb(url) {
-      if (!url) {
-        return null;
-      }
-
-      let id = null;
-
-      try {
-        const parsed = new URL(url);
-        const host = parsed.hostname.replace(/^www\./, "");
-
-        if (host === "youtu.be") {
-          id = parsed.pathname.slice(1);
-        } else if (host === "youtube.com" || host === "m.youtube.com") {
-          if (parsed.pathname === "/watch") {
-            id = parsed.searchParams.get("v");
-          } else if (/^\/(embed|shorts|live)\//.test(parsed.pathname)) {
-            id = parsed.pathname.split("/")[2];
-          }
-        }
-      } catch (err) {
-        return null;
-      }
-
-      if (id && /^[A-Za-z0-9_-]{11}$/.test(id)) {
-        return "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
-      }
-
-      return null;
-    }
-
     async function loadLevels() {
       const list = document.getElementById("level-list");
 
