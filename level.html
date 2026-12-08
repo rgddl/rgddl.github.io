@@ -201,23 +201,27 @@
         return;
       }
 
-      const victors = records
-        .filter(function (r) { return r.players; })
+      const valid = records.filter(function (r) { return r.players; });
+
+      const verifiers = valid
+        .filter(function (r) { return r.is_verification; })
         .sort(victorSort);
 
-      section.appendChild(el("h2", "", "Victors (" + victors.length + ")"));
+      const victors = valid
+        .filter(function (r) { return !r.is_verification; })
+        .sort(victorSort);
 
-      if (victors.length === 0) {
-        section.appendChild(el("p", "empty", "No victors yet."));
-      }
-
-      const list = el("div", "victor-list");
-
-      victors.forEach(function (r, index) {
+      // One row for a player; the label is a number, or a tick for the verifier
+      function buildRow(r, label) {
         const row = el("a", "victor-row");
         row.href = "player.html?id=" + r.players.id;
 
-        row.appendChild(el("span", "victor-num", String(index + 1)));
+        const mark = el("span", "victor-num", label);
+        if (label === "✔") {
+          mark.style.color = "var(--accent)";
+          mark.title = "Verified this level";
+        }
+        row.appendChild(mark);
 
         const avatar = document.createElement("img");
         avatar.className = "victor-avatar";
@@ -228,22 +232,39 @@
 
         row.appendChild(el("span", "victor-name", r.players.display_name));
 
-        if (r.is_verification) {
-          const tick = el("span", "victor-tick", "✔");
-          tick.title = "Verified this level";
-          row.appendChild(tick);
-        }
-
         if (r.completed_at) {
           row.appendChild(el("span", "victor-date", formatDate(r.completed_at)));
         }
 
-        list.appendChild(row);
+        return row;
+      }
+
+      // The verifier gets their own section, not counted as a victor
+      if (verifiers.length > 0) {
+        section.appendChild(el("h2", "", "Verifier"));
+
+        const verifierList = el("div", "victor-list");
+        verifiers.forEach(function (r) {
+          verifierList.appendChild(buildRow(r, "✔"));
+        });
+        section.appendChild(verifierList);
+      }
+
+      // Victors are numbered from 1
+      section.appendChild(el("h2", "", "Victors (" + victors.length + ")"));
+
+      if (victors.length === 0) {
+        section.appendChild(el("p", "empty", "No victors yet."));
+      }
+
+      const list = el("div", "victor-list");
+      victors.forEach(function (r, index) {
+        list.appendChild(buildRow(r, String(index + 1)));
       });
 
       section.appendChild(list);
       root.appendChild(section);
-    }
+      }
 
     loadLevelPage();
   </script>
