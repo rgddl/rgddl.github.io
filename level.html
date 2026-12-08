@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level - RGDDL</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="logo">𑄝</span>
+      <span class="brand-name">RGDDL</span>
+    </a>
+
+    <nav>
+      <a href="index.html" class="active">LIST</a>
+      <a href="leaderboard.html">LEADERBOARD</a>
+      <a href="news.html">NEWS</a>
+    </nav>
+
+    <div class="account" id="account">
+      <a class="button primary" href="login.html">Log in</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="level-page" id="level-root">
+      <p>Loading...</p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js"></script>
+  <script src="stats.js"></script>
+  <script>
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) {
+        node.className = className;
+      }
+      if (text !== undefined) {
+        node.textContent = text;
+      }
+      return node;
+    }
+
+    function youtubeId(url) {
+      if (!url) {
+        return null;
+      }
+
+      try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.replace(/^www\./, "");
+        let id = null;
+
+        if (host === "youtu.be") {
+          id = parsed.pathname.slice(1);
+        } else if (host === "youtube.com" || host === "m.youtube.com") {
+          if (parsed.pathname === "/watch") {
+            id = parsed.searchParams.get("v");
+          } else if (/^\/(embed|shorts|live)\//.test(parsed.pathname)) {
+            id = parsed.pathname.split("/")[2];
+          }
+        }
+
+        return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function formatDate(dateString) {
+      const parts = dateString.split("-");
+      return parts[2] + "." + parts[1] + "." + parts[0];
+    }
+
+    // Verifier first, then undated victors in saved order, then dated ones oldest first
+    function victorSort(a, b) {
+      if (a.is_verification !== b.is_verification) {
+        return a.is_verification ? -1 : 1;
+      }
+
+      const aDate = a.completed_at;
+      const bDate = b.completed_at;
+
+      if (!aDate && bDate) {
+        return -1;
+      }
+      if (aDate && !bDate) {
+        return 1;
+      }
+
+      if (!aDate && !bDate) {
+        const byOrder = (a.victor_order ?? 1e9) - (b.victor_order ?? 1e9);
+        return byOrder || a.created_at.localeCompare(b.created_at);
+      }
+
+      return aDate.localeCompare(bDate) || a.created_at.localeCompare(b.created_at);
+    }
+
+    async function loadLevelPage() {
+      const root = document.getElementById("level-root");
+      const id = new URLSearchParams(window.location.search).get("id");
+
+      if (!id) {
+        root.textContent = "No level selected.";
+        return;
+      }
+
+      const { data: level, error } = await db
+        .from("levels")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+
+      if (error) {
+        console.log(error);
+        root.textContent = "Could not load the level: " + error.message;
+        return;
+      }
+
+      if (!level) {
+        root.textContent = "Level not found.";
+        return;
+      }
+
+      document.title = level.name + " - RGDDL";
+      root.innerHTML = "";
+
+      // ----- Top card -----
+      const hero = el("section", "level-hero");
+
+      if (level.banner_url) {
+        hero.style.setProperty("--banner", 'url("' + encodeURI(level.banner_url) + '")');
+      }
+
+      hero.appendChild(el("h1", "", level.name));
+
+      const meta = el("div", "level-meta");
+      meta.appendChild(el("p", "", "Published by " + level.creator));
+
+      if (level.is_collab && level.collab_creators && level.collab_creators.length > 0) {
+        meta.appendChild(el("p", "", "Creators: " + level.collab_creators.join(", ")));
+      }
+
+      if (level.verifier) {
+        meta.appendChild(el("p", "", "Verified by " + level.verifier));
+      }
+
+      hero.appendChild(meta);
+
+      const stats = el("div", "level-stats");
+      stats.appendChild(el("span", "stat-rank", "#" + level.rank));
+      stats.appendChild(el("span", "stat-points", calcPoints(level.rank).toFixed(2) + " points"));
+      hero.appendChild(stats);
+
+      root.appendChild(hero);
+
+      // ----- Video -----
+      const ytId = youtubeId(level.video_url);
+
+      if (ytId) {
+        const wrap = el("div", "video-wrap");
+        const frame = document.createElement("iframe");
+        frame.src = "https://www.youtube-nocookie.com/embed/" + ytId;
+        frame.title = level.name + " verification";
+        frame.loading = "lazy";
+        frame.allowFullscreen = true;
+        wrap.appendChild(frame);
+        root.appendChild(wrap);
+      } else if (level.video_url) {
+        const link = el("a", "button", "Watch the verification");
+        link.href = level.video_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.style.display = "inline-block";
+        link.style.marginTop = "20px";
+        root.appendChild(link);
+      }
+
+      // ----- Victors -----
+      const { data: records, error: recordError } = await db
+        .from("records")
+        .select("is_verification, completed_at, victor_order, created_at, players(id, display_name, avatar_url)")
+        .eq("level_id", level.id);
+
+      const section = el("section", "victors");
+
+      if (recordError) {
+        console.log(recordError);
+        section.appendChild(el("p", "empty", "Could not load the victors."));
+        root.appendChild(section);
+        return;
+      }
+
+      const victors = records
+        .filter(function (r) { return r.players; })
+        .sort(victorSort);
+
+      section.appendChild(el("h2", "", "Victors (" + victors.length + ")"));
+
+      if (victors.length === 0) {
+        section.appendChild(el("p", "empty", "No victors yet."));
+      }
+
+      const list = el("div", "victor-list");
+
+      victors.forEach(function (r, index) {
+        const row = el("a", "victor-row");
+        row.href = "player.html?id=" + r.players.id;
+
+        row.appendChild(el("span", "victor-num", String(index + 1)));
+
+        const avatar = document.createElement("img");
+        avatar.className = "victor-avatar";
+        avatar.src = r.players.avatar_url || "pfpdefault.png";
+        avatar.alt = "";
+        avatar.loading = "lazy";
+        row.appendChild(avatar);
+
+        row.appendChild(el("span", "victor-name", r.players.display_name));
+
+        if (r.is_verification) {
+          const tick = el("span", "victor-tick", "✔");
+          tick.title = "Verified this level";
+          row.appendChild(tick);
+        }
+
+        if (r.completed_at) {
+          row.appendChild(el("span", "victor-date", formatDate(r.completed_at)));
+        }
+
+        list.appendChild(row);
+      });
+
+      section.appendChild(list);
+      root.appendChild(section);
+    }
+
+    loadLevelPage();
+  </script>
+
+</body>
+</html>
