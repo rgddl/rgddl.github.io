@@ -11,12 +11,13 @@ function setupReview() {
       d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   }
 
-  async function review(item, approve, buttons) {
+  async function review(item, approve, buttons, comment) {
     buttons.forEach(function (b) { b.disabled = true; });
 
     const { error } = await db.rpc("admin_review_record", {
       p_id: item.record_id,
-      p_approve: approve
+      p_approve: approve,
+      p_comment: comment
     });
 
     if (error) {
@@ -85,6 +86,13 @@ function setupReview() {
         card.appendChild(shotLink);
       }
 
+      const comment = document.createElement("textarea");
+      comment.className = "review-comment";
+      comment.rows = 2;
+      comment.maxLength = 300;
+      comment.placeholder = "Comment for the player (optional)";
+      card.appendChild(comment);
+
       const buttonRow = document.createElement("div");
       buttonRow.className = "auth-buttons";
 
@@ -99,8 +107,8 @@ function setupReview() {
       approve.textContent = "Approve";
 
       const both = [reject, approve];
-      reject.addEventListener("click", function () { review(item, false, both); });
-      approve.addEventListener("click", function () { review(item, true, both); });
+      reject.addEventListener("click", function () { review(item, false, both, comment.value); });
+      approve.addEventListener("click", function () { review(item, true, both, comment.value); });
 
       buttonRow.appendChild(reject);
       buttonRow.appendChild(approve);
