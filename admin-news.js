@@ -1,8 +1,11 @@
 let refreshNews = function () {};
 
 function setupNews() {
+  const dateInput = document.getElementById("news-date");
   const titleInput = document.getElementById("news-title");
   const bodyInput = document.getElementById("news-body");
+  const notifyBox = document.getElementById("news-notify");
+  const notifyRow = document.getElementById("news-notify-row");
   const saveButton = document.getElementById("news-save");
   const cancelButton = document.getElementById("news-cancel");
   const heading = document.getElementById("news-form-heading");
@@ -11,20 +14,40 @@ function setupNews() {
 
   let editingId = null;
 
-  function resetForm() {
+  // Today's date in YYYY-MM-DD, in the browser's own time zone
+  function today() {
+    return new Date().toLocaleDateString("en-CA");
+  }
+
+  function formatDay(dateString) {
+    const parts = dateString.split("-");
+    return parts[2] + "." + parts[1] + "." + parts[0];
+  }
+
+  // keepDate leaves the date alone, handy when adding several entries for one day
+  function resetForm(keepDate) {
     editingId = null;
     titleInput.value = "";
     bodyInput.value = "";
+    notifyBox.checked = false;
+    notifyRow.hidden = false;
     heading.textContent = "Post news";
     saveButton.textContent = "Post";
     cancelButton.hidden = true;
+
+    if (!keepDate) {
+      dateInput.value = today();
+    }
   }
 
   function startEdit(post) {
     editingId = post.id;
+    dateInput.value = post.posted_on;
     titleInput.value = post.title;
-    bodyInput.value = post.body;
-    heading.textContent = "Edit post";
+    bodyInput.value = post.body || "";
+    notifyBox.checked = false;
+    notifyRow.hidden = true;
+    heading.textContent = "Edit entry";
     saveButton.textContent = "Save changes";
     cancelButton.hidden = false;
     message.textContent = "";
@@ -34,9 +57,10 @@ function setupNews() {
   async function load() {
     const { data, error } = await db
       .from("news")
-      .select("id, title, body, created_at")
+      .select("id, title, body, posted_on, created_at")
+      .order("posted_on", { ascending: false })
       .order("created_at", { ascending: false })
-      .limit(50);
+      .limit(100);
 
     if (error) {
       console.log(error);
@@ -59,8 +83,7 @@ function setupNews() {
       row.className = "record-row";
 
       const label = document.createElement("span");
-      label.textContent = new Date(post.created_at).toLocaleDateString("en-GB") +
-        "  ·  " + post.title;
+      label.textContent = formatDay(post.posted_on) + "  ·  " + post.title.replace(/\*\*/g, "");
       row.appendChild(label);
 
       const buttons = document.createElement("span");
@@ -77,7 +100,7 @@ function setupNews() {
       remove.className = "record-remove";
       remove.textContent = "Delete";
       remove.addEventListener("click", async function () {
-        if (!confirm('Delete the post "' + post.title + '"?')) {
+        if (!confirm("Delete this entry?")) {
           return;
         }
 
@@ -92,7 +115,7 @@ function setupNews() {
         }
 
         if (editingId === post.id) {
-          resetForm();
+          resetForm(false);
         }
 
         message.textContent = "Deleted.";
@@ -109,24 +132,32 @@ function setupNews() {
   async function save() {
     const title = titleInput.value.trim();
     const body = bodyInput.value.trim();
+    const date = dateInput.value || null;
 
-    if (title === "" || body === "") {
-      message.textContent = "A post needs a title and some text.";
+    if (title === "") {
+      message.textContent = "Write the entry first.";
       return;
     }
 
     saveButton.disabled = true;
     message.textContent = "Saving...";
 
+    const wasNew = editingId === null;
     let error;
 
-    if (editingId === null) {
-      ({ error } = await db.rpc("admin_add_news", { p_title: title, p_body: body }));
+    if (wasNew) {
+      ({ error } = await db.rpc("admin_add_news", {
+        p_title: title,
+        p_body: body,
+        p_posted_on: date,
+        p_notify: notifyBox.checked
+      }));
     } else {
       ({ error } = await db.rpc("admin_update_news", {
         p_id: editingId,
         p_title: title,
-        p_body: body
+        p_body: body,
+        p_posted_on: date
       }));
     }
 
@@ -138,16 +169,17 @@ function setupNews() {
       return;
     }
 
-    message.textContent = editingId === null ? "Posted." : "Saved.";
-    resetForm();
+    message.textContent = wasNew ? "Posted." : "Saved.";
+    resetForm(wasNew);
     await load();
   }
 
   saveButton.addEventListener("click", save);
   cancelButton.addEventListener("click", function () {
-    resetForm();
+    resetForm(false);
     message.textContent = "";
   });
 
+  dateInput.value = today();
   refreshNews = load;
 }
