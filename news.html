@@ -32,3 +32,75 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
+
+    <main>
+    <div class="news-page">
+      <h1>News</h1>
+      <p class="subtitle">Updates, placements and announcements.</p>
+
+      <div id="news-list">
+        <p>Loading...</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js"></script>
+  <script>
+    function formatDay(isoString) {
+      return new Date(isoString).toLocaleDateString("en-GB");
+    }
+
+    async function loadNews() {
+      const list = document.getElementById("news-list");
+
+      const { data, error } = await db
+        .from("news")
+        .select("id, title, body, created_at, updated_at")
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (error) {
+        console.log(error);
+        list.textContent = "Could not load the news: " + error.message;
+        return;
+      }
+
+      list.innerHTML = "";
+
+      if (data.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No news yet.";
+        list.appendChild(empty);
+        return;
+      }
+
+      data.forEach(function (post) {
+        const card = document.createElement("article");
+        card.className = "news-post";
+
+        const title = document.createElement("h2");
+        title.textContent = post.title;
+        card.appendChild(title);
+
+        const date = document.createElement("p");
+        date.className = "news-date";
+        date.textContent = formatDay(post.created_at) +
+          (post.updated_at ? " (edited)" : "");
+        card.appendChild(date);
+
+        const body = document.createElement("p");
+        body.className = "news-body";
+        body.textContent = post.body;
+        card.appendChild(body);
+
+        list.appendChild(card);
+      });
+    }
+
+    loadNews();
+  </script>
+
+</body>
+</html>
