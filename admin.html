@@ -65,6 +65,10 @@
             <a class="hub-card" href="#review">
               <h2>Review submissions <span id="review-count"></span></h2>
               <p>Approve or reject submitted records.</p>
+            <a class="hub-card" href="#news">
+              <h2>Post news</h2>
+              <p>Write, edit or delete announcements.</p>
+            </a>
             </a>
           </div>
         </section>
@@ -295,6 +299,30 @@
 
           <p class="message" id="review-message"></p>
         </section>
+
+                <!-- Tool: news -->
+        <section class="tool" id="tool-news" hidden>
+          <a class="back-link" href="#">← Back to admin</a>
+
+          <div class="auth-card admin-card">
+            <h1 id="news-form-heading">Post news</h1>
+
+            <label for="news-title">Title</label>
+            <input type="text" id="news-title" maxlength="120">
+
+            <label for="news-body">Post</label>
+            <textarea id="news-body" rows="8" maxlength="5000"></textarea>
+
+            <div class="auth-buttons">
+              <button type="button" class="button" id="news-cancel" hidden>Cancel edit</button>
+              <button type="button" class="button primary" id="news-save">Post</button>
+            </div>
+
+            <p class="message" id="news-message"></p>
+          </div>
+
+          <div class="news-admin-list" id="news-admin-list"></div>
+        </section>
         
       </div>
     </div>
@@ -307,8 +335,9 @@
   <script src="admin-players.js"></script>
   <script src="admin-victors.js"></script>
   <script src="admin-review.js"></script>
+  <script src="admin-news.js"></script>
   <script>
-    const tools = ["add-levels", "edit-levels", "add-profiles", "edit-profiles", "review"];
+    const tools = ["add-levels", "edit-levels", "add-profiles", "edit-profiles", "review", "news"];
 
     // Show the menu, or the tool named in the address (admin.html#edit-levels)
     function route() {
@@ -333,7 +362,10 @@
       if (active === "review") {
         refreshReview();
       }
-      
+
+      if (active === "news") {
+        refreshNews();
+      }
     }
 
     async function checkAdmin() {
@@ -359,6 +391,7 @@
       startPlayerTools();
       setupVictors();
       setupReview();
+      setupNews();
       route();
       window.addEventListener("hashchange", route);
     }
