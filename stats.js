@@ -1,4 +1,4 @@
-const LIST_SIZE = 80;
+const LIST_SIZE = 150;
 
 function calcPoints(rank) {
   const top = 500;
