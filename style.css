@@ -1538,3 +1538,48 @@ main.wide .admin-wrap {
     max-height: 220px;
   }
 }
+
+/* ---------- News ---------- */
+.news-page {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.news-post {
+  margin-bottom: 16px;
+  padding: 22px 24px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.news-post h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.news-date {
+  margin: 2px 0 12px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.news-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.news-admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.row-buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
