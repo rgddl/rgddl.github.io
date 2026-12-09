@@ -33,7 +33,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
 
-    <main>
+  <main>
     <div class="news-page">
       <h1>News</h1>
       <p class="subtitle">Updates, placements and announcements.</p>
@@ -47,8 +47,29 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
   <script>
-    function formatDay(isoString) {
-      return new Date(isoString).toLocaleDateString("en-GB");
+    function formatDate(dateString) {
+      const parts = dateString.split("-");
+      return parts[2] + "." + parts[1] + "." + parts[0];
+    }
+
+    // Turns **text** into bold white text, using safe elements (never raw HTML)
+    function addRichText(parent, text) {
+      const pieces = text.split("**");
+
+      pieces.forEach(function (piece, i) {
+        if (piece === "") {
+          return;
+        }
+
+        // A starred piece needs a closing marker after it
+        if (i % 2 === 1 && i < pieces.length - 1) {
+          const strong = document.createElement("strong");
+          strong.textContent = piece;
+          parent.appendChild(strong);
+        } else {
+          parent.appendChild(document.createTextNode(i % 2 === 1 ? "**" + piece : piece));
+        }
+      });
     }
 
     async function loadNews() {
@@ -56,9 +77,10 @@
 
       const { data, error } = await db
         .from("news")
-        .select("id, title, body, created_at, updated_at")
-        .order("created_at", { ascending: false })
-        .limit(50);
+        .select("id, title, body, posted_on, created_at, updated_at")
+        .order("posted_on", { ascending: false })
+        .order("created_at", { ascending: true })
+        .limit(300);
 
       if (error) {
         console.log(error);
@@ -76,26 +98,56 @@
         return;
       }
 
+      // Group the entries by day
+      const days = [];
+
       data.forEach(function (post) {
-        const card = document.createElement("article");
-        card.className = "news-post";
+        let day = days[days.length - 1];
 
-        const title = document.createElement("h2");
-        title.textContent = post.title;
-        card.appendChild(title);
+        if (!day || day.date !== post.posted_on) {
+          day = { date: post.posted_on, posts: [] };
+          days.push(day);
+        }
 
-        const date = document.createElement("p");
-        date.className = "news-date";
-        date.textContent = formatDay(post.created_at) +
-          (post.updated_at ? " (edited)" : "");
-        card.appendChild(date);
+        day.posts.push(post);
+      });
 
-        const body = document.createElement("p");
-        body.className = "news-body";
-        body.textContent = post.body;
-        card.appendChild(body);
+      days.forEach(function (day) {
+        const section = document.createElement("section");
+        section.className = "news-day";
 
-        list.appendChild(card);
+        const heading = document.createElement("h2");
+        heading.className = "news-day-title";
+        heading.textContent = formatDate(day.date);
+        section.appendChild(heading);
+
+        const entries = document.createElement("ul");
+        entries.className = "news-entries";
+
+        day.posts.forEach(function (post) {
+          const item = document.createElement("li");
+
+          addRichText(item, post.title);
+
+          if (post.updated_at) {
+            const edited = document.createElement("span");
+            edited.className = "news-edited";
+            edited.textContent = " (edited)";
+            item.appendChild(edited);
+          }
+
+          if (post.body) {
+            const extra = document.createElement("p");
+            extra.className = "news-extra";
+            extra.textContent = post.body;
+            item.appendChild(extra);
+          }
+
+          entries.appendChild(item);
+        });
+
+        section.appendChild(entries);
+        list.appendChild(section);
       });
     }
 
