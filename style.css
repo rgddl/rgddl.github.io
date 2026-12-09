@@ -1583,3 +1583,44 @@ main.wide .admin-wrap {
   flex-shrink: 0;
   gap: 6px;
 }
+
+/* ---------- News, grouped by day ---------- */
+.news-day {
+  margin-bottom: 28px;
+}
+
+.news-day-title {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+.news-entries {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.news-entries li {
+  margin-bottom: 8px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.news-entries li::marker {
+  color: var(--muted);
+}
+
+.news-entries strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.news-edited {
+  font-size: 0.85rem;
+}
+
+.news-extra {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
