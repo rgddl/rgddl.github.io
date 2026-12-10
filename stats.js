@@ -1,7 +1,7 @@
 const LIST_SIZE = 150;
 
 function calcPoints(rank) {
-  const top = 500;
+  const top = 350;
   const bottom = 10;
 
   if (rank >= LIST_SIZE) {
