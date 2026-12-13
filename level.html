@@ -394,7 +394,7 @@
       // ----- Victors -----
       const { data: records, error: recordError } = await db
         .from("records")
-        .select("is_verification, completed_at, victor_order, created_at, proof_url, players(id, display_name, avatar_url)")
+        .select("is_verification, completed_at, victor_order, created_at, proof_url, attempts, enjoyment, players(id, display_name, avatar_url)")
         .eq("level_id", level.id);
 
       const section = el("section", "victors");
@@ -407,6 +407,20 @@
       }
 
       const valid = records.filter(function (r) { return r.players; });
+
+      // Average enjoyment
+      const ratings = valid
+        .filter(function (r) { return r.enjoyment !== null && r.enjoyment !== undefined; })
+        .map(function (r) { return r.enjoyment; });
+
+      if (ratings.length > 0) {
+        const total = ratings.reduce(function (sum, n) { return sum + n; }, 0);
+        const average = Math.round(total / ratings.length);
+
+        stats.appendChild(el("span", "stat-er", average + " ER"));
+        stats.appendChild(el("span", "stat-er-count",
+          "from " + ratings.length + (ratings.length === 1 ? " rating" : " ratings")));
+      }
 
       const verifiers = valid
         .filter(function (r) { return r.is_verification; })
@@ -455,8 +469,23 @@
 
         row.appendChild(name);
 
+        //Right Side of player completion bar
+        const parts = [];
+
+        if (r.enjoyment !== null && r.enjoyment !== undefined) {
+          parts.push(r.enjoyment + " ER");
+        }
+
+        if (r.attempts !== null && r.attempts !== undefined) {
+          parts.push(r.attempts + (r.attempts === 1 ? " attempt" : " attempts"));
+        }
+
         if (r.completed_at) {
-          row.appendChild(el("span", "victor-date", formatDate(r.completed_at)));
+          parts.push(formatDate(r.completed_at));
+        }
+
+        if (parts.length > 0) {
+          row.appendChild(el("span", "victor-date", parts.join(" | ")));
         }
 
         return row;
