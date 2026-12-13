@@ -1624,3 +1624,25 @@ main.wide .admin-wrap {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Enjoyment on the level page ---------- */
+.stat-er {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.stat-er-count {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .victor-row {
+    flex-wrap: wrap;
+  }
+
+  .victor-date {
+    width: 100%;
+    text-align: right;
+  }
+}
